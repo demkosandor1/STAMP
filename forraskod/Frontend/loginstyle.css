@@ -1,0 +1,132 @@
+/* Alapbeállítások */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Az oldal háttere és elrendezése */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f1f5f9;
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+}
+
+/* Bejelentkezési kártya */
+.loginpage {
+    background-color: white;
+    width: 100%;
+    max-width: 400px;
+    padding: 35px;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+/* A felhasználói ikon tárolója */
+.loginicon {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+/* A felhasználói ikon képe */
+.loginicon img {
+    width: 80px;
+    height: auto;
+}
+
+/* Főcím */
+h1 {
+    text-align: center;
+    color: #1e293b;
+    margin-bottom: 10px;
+}
+
+/* Alcím */
+.subtitle {
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+/* Beviteli mezők csoportja */
+.input-group {
+    margin-bottom: 20px;
+}
+
+/* Beviteli mezők megnevezése */
+label {
+    display: block;
+    margin-bottom: 8px;
+    color: #334155;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* Beviteli mezők */
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+/* Kijelölt beviteli mező */
+input:focus {
+    outline: 2px solid #2563eb;
+    outline-offset: 1px;
+}
+/* Bejelentkezési információ */
+.login-info {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+/* Bejelentkezési gomb */
+button {
+    width: 100%;
+    padding: 14px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+/* Ha az egér a gomb fölött van */
+button:hover {
+    background-color: #1d4ed8;
+}
+
+
+/* Lábléc */
+footer {
+    margin-top: 25px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* Mobiltelefonos megjelenés */
+@media (max-width: 480px) {
+
+    .loginpage  {
+        padding: 25px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+}
