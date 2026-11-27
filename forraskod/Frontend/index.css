@@ -1,0 +1,105 @@
+
+/* Alapbeállítások */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Az oldal alapvető megjelenése */
+body {
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+}
+
+/* A nyitóoldal fő tartalma */
+.homepage {
+    display: flex;
+    flex: 1;
+}
+
+/* Bal oldali tartalom */
+.left-side {
+    width: 50%;
+    background-color: white;
+    padding: 60px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+/* Üdvözlő felirat */
+.welcome {
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+}
+
+/* STAMP felirat */
+h1 {
+    color: #1e293b;
+    font-size: 48px;
+    margin-bottom: 25px;
+}
+
+/* Bemutatkozó szöveg */
+.description {
+    color: #64748b;
+    font-size: 18px;
+    line-height: 1.6;
+    margin-bottom: 30px;
+    max-width: 450px;
+}
+
+/* Bejelentkezési hivatkozás */
+.loginbutton {
+    display: inline-block;
+    background-color: #2563eb;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 16px;
+    transition: background-color 0.2s;
+}
+
+/* Egér a bejelentkezési gomb fölött */
+.loginbutton:hover {
+    background-color: #1d4ed8;
+}
+
+/* Jobb oldali tartalom */
+.right-side {
+    width: 50%;
+    background-color: #2563eb;
+    padding: 40px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Jobb oldali kép */
+.right-side img {
+    width: 250px;
+    max-width: 100%;
+    height: auto;
+}
+
+/* Lábléc */
+footer {
+    background-color: #f1f5f9;
+    color: #64748b;
+    text-align: center;
+    padding: 20px;
+    font-size: 13px;
+}
+
+

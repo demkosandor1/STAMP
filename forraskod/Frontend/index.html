@@ -1,56 +1,46 @@
+
 <!DOCTYPE html>
 <html lang="hu">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bejelentkezés</title>
-    <link rel="stylesheet" href="./style.css">
+    <title>Főoldal</title>
+    <link rel="stylesheet" href="./index.css">
 </head>
 <body>
-    <main class="loginpage">
-        <div class="loginicon">
-            <img src="./loginicon.png" alt="Felhasználó ikon">
-        </div>
-        <h1>Bejelentkezés</h1>
-        <p class="subtitle">Üdvözlünk weboldalunkon. Jelentkezzen be a folytatáshoz.</p>
-        
-        <form id="loginForm"></form>
-            <div class="input-group">
-                 <label for="email">E-mail-cím</label>
-                 <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    placeholder="pelda@email.hu"
-                    autocomplete="username"
-                    required
-                >
-            </div>
 
-            <div class="input-group">
-                <label for="password">Jelszó</label>
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    placeholder="Add meg a jelszavad"
-                    autocomplete="current-password"
-                    required
-                >
-            </div>
-            
-            <p class="login-info">
-            &#9432; A bejelentkezéshez mindkét mező kitöltése kötelező.
+    <main class="homepage">
+
+        <!-- Bal oldali tartalom -->
+        <div class="left-side">
+
+            <p class="welcome">ÜDVÖZLÜNK!</p>
+
+            <h1>STAMP</h1>
+
+            <p class="description">
+                Üdvözlünk alkalmazásunkban!
+                Jelentkezz be, és kezdd el használni weboldalunkat.
             </p>
 
-            <button type="submit">Bejelentkezés</button>
+            <a href="./loginpage.html" class="loginbutton">
+                Bejelentkezés &#8594;
+            </a>
 
+        </div>
 
-        </form>
+        <!-- Jobb oldali tartalom -->
+        <div class="right-side">
+
+            <img src="./loginicon.png" alt="Felhasználói ikon">
+
+        </div>
+
     </main>
-<footer>
-    <p>STAMP</p>
-</footer>
-</body>
 
+    <footer>
+        <p>STAMP</p>
+    </footer>
+
+</body>
 </html>
