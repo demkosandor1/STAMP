@@ -102,4 +102,35 @@ footer {
     font-size: 13px;
 }
 
+@media (max-width: 768px) {
 
+    .homepage {
+        flex-direction: column;
+    }
+
+    .left-side {
+        width: 100%;
+        padding: 40px 25px;
+        align-items: center;
+        text-align: center;
+    }
+
+    .right-side {
+        width: 100%;
+        padding: 40px 20px;
+        flex: 1;
+    }
+
+    .right-side img {
+        width: 180px;
+    }
+
+    h1 {
+        font-size: 32px;
+    }
+
+    .description {
+        font-size: 16px;
+    }
+
+}

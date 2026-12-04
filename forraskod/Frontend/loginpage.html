@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bejelentkezés</title>
-    <link rel="stylesheet" href="./loginstyle.css">
+    <link rel="stylesheet" href="./css/loginstyle.css">
 </head>
 <body>
     <main class="loginpage">
         <div class="loginicon">
-            <img src="./loginicon.png" alt="Felhasználó ikon">
+            <img src="./photos and icons/loginicon.png" alt="Felhasználó ikon">
         </div>
         <h1>Bejelentkezés</h1>
         <p class="subtitle">Üdvözlünk weboldalunkon. Jelentkezzen be a folytatáshoz.</p>
         
-        <form id="loginForm"></form>
+        <form id="loginForm" method="post">
             <div class="input-group">
                  <label for="email">E-mail-cím</label>
                  <input
@@ -47,6 +47,10 @@
 
 
         </form>
+        <p class="register-link">
+            Még nem rendelkezik fiókkal?
+            <a href="./registerpage.html">Regisztráció</a>
+        </p>
     </main>
 <footer>
     <p>STAMP</p>

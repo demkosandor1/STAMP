@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regisztráció</title>
+    <link rel="stylesheet" href="./css/registerstyle.css">
+</head>
+<body>
+
+    <main class="registerpage">
+
+        <div class="registericon">
+            <img src="./photos and icons/loginicon.png" alt="Felhasználói ikon">
+        </div>
+
+        <h1>Regisztráció</h1>
+
+        <p class="subtitle">
+            Hozza létre felhasználói fiókját a STAMP rendszerében!
+        </p>
+
+        <form id="registerForm" method="post">
+
+            <!-- Felhasználónév -->
+            <div class="input-group">
+                <label for="username">Felhasználónév *</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Adja meg a felhasználónevét"
+                    autocomplete="username"
+                    minlength="4"
+                    maxlength="20"
+                    required
+                >
+            </div>
+
+
+            <!-- E-mail-cím -->
+            <div class="input-group">
+                <label for="email">E-mail-cím *</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="pelda@email.hu"
+                    maxlength="30"
+                    required
+                >
+            </div>
+
+            <!-- Jelszó -->
+            <div class="input-group">
+                <label for="password">Jelszó *</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Adja meg a jelszavát"
+                    maxlength="20"
+                    required
+                >
+            </div>
+
+            <!-- Jelszó megerősítése -->
+            <div class="input-group">
+                <label for="confirmPassword">Jelszó megerősítése *</label>
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    placeholder="Adja meg újra a jelszavát"
+                    maxlength="20"
+                    required
+                >
+            </div>
+
+            <!-- Jelszóemlékeztető - későbbi funkció -->
+            <div class="input-group" hidden>
+                <label for="reminder">Jelszóemlékeztető</label>
+                <input
+                    type="text"
+                    id="reminder"
+                    name="reminder"
+                    placeholder="Adja meg a jelszóemlékeztetőt"
+                    maxlength="30"
+                    disabled
+                >
+            </div>
+
+            <!-- Teljes név -->
+            <div class="input-group">
+                <label for="fullname">Teljes név</label>
+                <input
+                    type="text"
+                    id="fullname"
+                    name="fullname"
+                    placeholder="Adja meg a teljes nevét"
+                    maxlength="50"
+                >
+            </div>
+
+            <!-- Telefonszám -->
+            <div class="input-group">
+                <label for="phone">Telefonszám</label>
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="+36"
+                    maxlength="15"
+                >
+            </div>
+
+            <p class="register-info">
+                &#9432; A csillaggal jelölt mezők kitöltése kötelező.
+            </p>
+
+            <button type="submit">Regisztráció</button>
+
+        </form>
+
+        <!-- Visszalépés a bejelentkezési oldalra -->
+        <p class="login-link">
+            Már rendelkezik fiókkal?
+            <a href="./loginpage.html">Bejelentkezés</a>
+        </p>
+
+    </main>
+
+    <footer>
+        <p>STAMP</p>
+    </footer>
+
+</body>
+</html>
