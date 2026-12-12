@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STAMP - Kezelőfelület</title>
+    <link rel="stylesheet" href="./css/dashboard.css">
+</head>
+<body>
+
+    <header class="dashboard-header">
+
+        <div class="logo">
+            STAMP - Barcika Autoszerviz kft
+        </div>
+
+        <div class="user-info">
+            <img src="./photos and icons/loginicon.png" alt="Felhasználói ikon">
+
+            <div class="user-details">
+                <span id="username">Felhasználónév</span>
+                <span id="userRole">Felhasználó</span>
+            </div>
+
+            <button type="button" id="logoutButton">
+                Kijelentkezés
+            </button>
+        </div>
+
+    </header>
+
+    <main class="dashboard">
+
+        <h1>Üdvözöljük a STAMP rendszerében!</h1>
+        <p class="subtitle">Válassza ki a használni kívánt funkciót!</p>
+
+        
+
+<div class="tile-container">
+
+    <a href="./clients.html" class="tile" id="clientsTile">
+        <div class="tile-icon clients-icon">
+            <img src="./photos and icons/users.svg" alt="">
+        </div>
+        <h2>Ügyfelek</h2>
+        <p>Ügyfelek adatainak kezelése</p>
+    </a>
+
+    <a href="./events.html" class="tile" id="eventsTile">
+        <div class="tile-icon events-icon">
+            <img src="./photos and icons/calendar-days.svg" alt="">
+        </div>
+        <h2>Események</h2>
+        <p>Események és időpontok kezelése</p>
+    </a>
+
+    <a href="./services.html" class="tile" id="servicesTile">
+        <div class="tile-icon services-icon">
+            <img src="./photos and icons/briefcase.svg" alt="">
+        </div>
+        <h2>Szolgáltatások</h2>
+        <p>Szolgáltatások kezelése</p>
+    </a>
+
+    <a href="./products.html" class="tile" id="productsTile">
+        <div class="tile-icon products-icon">
+            <img src="./photos and icons/package.svg" alt="">
+        </div>
+        <h2>Termékek</h2>
+        <p>Termékek adatainak kezelése</p>
+    </a>
+
+    <a href="./workers.html" class="tile" id="workersTile">
+        <div class="tile-icon workers-icon">
+            <img src="./photos and icons/user-group.svg" alt="">
+        </div>
+        <h2>Munkatársak</h2>
+        <p>Munkatársak adatainak kezelése</p>
+    </a>
+
+    <a href="./settings.html" class="tile" id="settingsTile">
+        <div class="tile-icon settings-icon">
+            <img src="./photos and icons/settings.svg" alt="">
+        </div>
+        <h2>Beállítások</h2>
+        <p>Rendszerbeállítások kezelése</p>
+    </a>
+
+    <a href="./permissions.html" class="tile" id="permissionsTile">
+        <div class="tile-icon permissions-icon">
+            <img src="./photos and icons/shield-check.svg" alt="">
+        </div>
+        <h2>Jogosultságok</h2>
+        <p>Felhasználói jogosultságok kezelése</p>
+    </a>
+
+    <a href="./statistics.html" class="tile" id="statisticsTile">
+        <div class="tile-icon statistics-icon">
+            <img src="./photos and icons/chart-no-axes-column.svg" alt="">
+        </div>
+        <h2>Statisztikák</h2>
+        <p>Kimutatások és összesítések</p>
+    </a>
+
+    <a href="./system.html" class="tile" id="systemTile">
+        <div class="tile-icon system-icon">
+            <img src="./photos and icons/database-cog.svg" alt="">
+        </div>
+        <h2>Rendszerkezelés</h2>
+        <p>Adminisztrációs műveletek</p>
+    </a>
+
+</div>
+
+
+
+    </main>
+
+    <footer>
+        <p>STAMP</p>
+    </footer>
+
+    <script src="./js/dashboard.js"></script>
+
+</body>
+</html>

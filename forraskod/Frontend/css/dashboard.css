@@ -1,0 +1,270 @@
+
+/* Alapbeállítások */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f1f5f9;
+    color: #1e293b;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Fejléc */
+
+.dashboard-header {
+    background-color: #2563eb;
+    color: white;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+/* Felhasználói információk */
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-info img {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
+    background-color: white;
+    border-radius: 50%;
+    padding: 5px;
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+#username {
+    font-weight: bold;
+}
+
+#userRole {
+    font-size: 13px;
+    color: #dbeafe;
+}
+
+/* Kijelentkezés gomb */
+
+#logoutButton {
+    background-color: transparent;
+    color: white;
+    border: 1px solid white;
+    border-radius: 8px;
+    padding: 10px 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#logoutButton:hover {
+    background-color: white;
+    color: #2563eb;
+}
+
+/* Fő tartalom */
+
+.dashboard {
+    flex: 1;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 30px;
+    text-align: center;
+}
+
+.dashboard h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #64748b;
+    margin-bottom: 35px;
+}
+
+/* Csempék elrendezése */
+
+.tile-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+/* Csempék formázása */
+
+.tile {
+    background-color: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 30px 20px;
+    min-height: 160px;
+    text-decoration: none;
+    color: #1e293b;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    transition: 0.3s;
+}
+
+.tile h2 {
+    color: #2563eb;
+    font-size: 21px;
+    margin: 0 0 10px;
+}
+
+.tile p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Csempék hover effektje */
+
+.tile:hover {
+    transform: translateY(-5px);
+    border-color: #2563eb;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.tile:focus-visible,
+#logoutButton:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+
+/* Csempék ikonjai */
+
+.tile-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.tile-icon img {
+    width: 32px;
+    height: 32px;
+}
+
+.clients-icon {
+    background-color: #dbeafe;
+}
+
+.events-icon {
+    background-color: #dcfce7;
+}
+
+.services-icon {
+    background-color: #f3e8ff;
+}
+
+.products-icon {
+    background-color: #ffedd5;
+}
+
+.workers-icon {
+    background-color: #cffafe;
+}
+
+.settings-icon {
+    background-color: #e2e8f0;
+}
+
+.permissions-icon {
+    background-color: #fee2e2;
+}
+
+.statistics-icon {
+    background-color: #fef9c3;
+}
+
+.system-icon {
+    background-color: #e0e7ff;
+}
+
+
+/* Lábléc */
+
+footer {
+    background-color: white;
+    text-align: center;
+    padding: 15px;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+}
+
+footer p {
+    margin: 0;
+}
+
+/* Tablet nézet */
+
+@media (max-width: 900px) {
+
+    .tile-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .dashboard-header {
+        padding: 20px;
+    }
+
+}
+
+/* Mobilnézet */
+
+@media (max-width: 600px) {
+
+    .dashboard-header {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .user-info {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .dashboard {
+        padding: 25px 15px;
+    }
+
+    .dashboard h1 {
+        font-size: 24px;
+    }
+
+    .tile-container {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .tile {
+        min-height: 130px;
+    }
+
+}
