@@ -1,0 +1,6 @@
+@StampService_HostAddress = http://localhost:5271
+
+GET {{StampService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

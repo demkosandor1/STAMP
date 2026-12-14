@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "lwwRLffL2LU=",
+  "success": true,
+  "projectFilePath": "C:\\STAMP\\forraskod\\Backend\\StampService\\StampService.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\demko\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.12\\microsoft.aspnetcore.openapi.10.0.12.nupkg.sha512",
+    "C:\\Users\\demko\\.nuget\\packages\\microsoft.openapi\\2.12.0\\microsoft.openapi.2.12.0.nupkg.sha512",
+    "C:\\Users\\demko\\.nuget\\packages\\mysqlconnector\\3.0.0\\mysqlconnector.3.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}
