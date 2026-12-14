@@ -52,7 +52,7 @@ h1 {
 /* Alcím */
 .subtitle {
     text-align: center;
-    color: #64748b;
+    color: #1e293b;
     font-size: 14px;
     margin-bottom: 25px;
 }
@@ -60,6 +60,11 @@ h1 {
 /* Beviteli mezők csoportja */
 .input-group {
     margin-bottom: 15px;
+}
+
+input::placeholder {
+    color: #475569;
+    opacity: 1;
 }
 
 /* Beviteli mezők megnevezése */
@@ -89,7 +94,7 @@ input:focus {
 /* Regisztrációs tájékoztató */
 .register-info {
     text-align: center;
-    color: #64748b;
+    color: #1e293b;
     font-size: 12px;
     margin-bottom: 15px;
 }
@@ -115,7 +120,7 @@ button:hover {
 /* Bejelentkezési hivatkozás tárolója */
 .login-link {
     text-align: center;
-    color: #64748b;
+    color: #1e293b;
     font-size: 14px;
     margin-top: 20px;
 }
@@ -135,7 +140,7 @@ button:hover {
 /* Lábléc */
 footer {
     margin-top: 25px;
-    color: #64748b;
+    color: #1e293b;
     font-size: 13px;
 }
 
