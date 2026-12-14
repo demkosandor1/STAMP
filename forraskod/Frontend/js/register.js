@@ -43,11 +43,11 @@ form.addEventListener("submit", async function(event) {
 
     // javascript-objektum létrehozása
     const registrationData = {
-        username: username,
-        email: email,
-        password: password,
-        fullname: fullname,
-        phone: phone
+        user_name: username,
+        user_email: email,
+        user_plainpwd: password,
+        user_longname: fullname,
+        user_phone: phone
     };
 
     // JSON-formátumba alakítás
@@ -56,8 +56,8 @@ form.addEventListener("submit", async function(event) {
     //Fetch
 
    
-// Backend elérési útvonala (ideiglenes)
-     const apiUrl = "http://localhost:5000/api/register";
+// Backend elérési útvonala
+     const apiUrl = "https://localhost:7231/stamp/Users";
 
     button.disabled = true;
     button.textContent = "Regisztráció folyamatban...";
