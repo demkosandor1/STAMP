@@ -23,8 +23,8 @@ form.addEventListener("submit", async function(event) {
         return;
     }
 
-    if (password.length < 8 || password.length > 20) {
-        message.textContent = "A jelszó 8-20 karakter hosszú lehet!";
+    if (password.length < 4 || password.length > 20) {
+        message.textContent = "A jelszó 4-20 karakter hosszú lehet!";
         message.style.color = "red";
         return;
     }
@@ -64,26 +64,41 @@ form.addEventListener("submit", async function(event) {
 
     try {
 
-        const response = await fetch(apiUrl, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: jsonData
-        });
+    // HTTP-kérés küldése a backendnek
+    const response = await fetch(apiUrl, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: jsonData
+    });
 
         if (response.ok) {
-            message.textContent = "Sikeres regisztráció!";
-            message.style.color = "green";
-        } else {
-            message.textContent = "Sikertelen regisztráció!";
-            message.style.color = "red";
-        }
+        message.textContent = "Sikeres regisztráció!";
+        message.style.color = "green";
+
+    } else if (response.status === 400) {
+        message.textContent = "Hibás regisztrációs adatok!";
+        message.style.color = "red";
+
+    } else if (response.status === 409) {
+        message.textContent = "A felhasználó már létezik!";
+        message.style.color = "red";
+
+    } else if (response.status >= 500) {
+        message.textContent = "Szerveroldali hiba történt!";
+        message.style.color = "red";
+
+    } else {
+        message.textContent = "Sikertelen regisztráció!";
+        message.style.color = "red";
+    }
 
     } catch (error) {
 
         message.textContent = "Nem sikerült kapcsolódni a szerverhez!";
         message.style.color = "red";
+        console.error("Kapcsolódási hiba:", error);
 
     } finally {
 

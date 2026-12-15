@@ -19,5 +19,64 @@ form.addEventListener("submit", async function (event) {
         user_plainpwd: password
     };
 
+    // Adatok ellenőrzése
+if (email === "" || password === "") {
+    message.textContent = "Mindkét mező kitöltése kötelező!";
+    message.style.color = "red";
+    return;
+}
+
     const jsonData = JSON.stringify(loginData);
+
+
+// Backend ideiglenes elérési útvonala
+const apiUrl = "https://localhost:7231/stamp/Users/login";
+
+// Bejelentkezési gomb letiltása
+submitButton.disabled = true;
+submitButton.textContent = "Bejelentkezés folyamatban...";
+
+try {
+
+    // HTTP-kérés küldése a backendnek
+    const response = await fetch(apiUrl, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: jsonData
+    });
+
+    // Szerver válaszának feldolgozása
+    if (response.ok) {
+        message.textContent = "Sikeres bejelentkezés!";
+        message.style.color = "green";
+
+    } else if (response.status === 401) {
+        message.textContent = "Hibás e-mail-cím vagy jelszó!";
+        message.style.color = "red";
+
+    } else if (response.status >= 500) {
+        message.textContent = "Szerveroldali hiba történt!";
+        message.style.color = "red";
+
+    } else {
+        message.textContent = "Sikertelen bejelentkezés!";
+        message.style.color = "red";
+    }
+
+} catch (error) {
+
+    message.textContent = "Nem sikerült kapcsolódni a szerverhez!";
+    message.style.color = "red";
+    console.error("Kapcsolódási hiba:", error);
+
+} finally {
+
+    submitButton.disabled = false;
+    submitButton.textContent = "Bejelentkezés";
+
+}
+
 });
+
