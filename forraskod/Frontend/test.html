@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <style>
+    #testButton {
+        padding: 15px 30px;
+        font-size: 20px;
+        cursor: pointer;
+    }
+    #apiUrl {
+    padding: 15px;
+    font-size: 20px;
+    width: 600px;
+}
+</style>
+    <meta charset="UTF-8">
+    <title>GET teszt</title>
+</head>
+<body>
+
+    <input type="text" id="apiUrl"
+           value="https://localhost:7231/WeatherForecast"
+           size="50">
+
+    <button id="testButton">GET kérés</button>
+
+    <script>
+        const button = document.getElementById("testButton");
+
+        button.addEventListener("click", async function () {
+
+            const apiUrl = document.getElementById("apiUrl").value.trim();
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: "GET"
+                });
+
+                console.log("HTTP státuszkód:", response.status);
+
+                const data = await response.text();
+
+                console.log(data);
+
+            } catch (error) {
+                console.error("Hiba:", error);
+            }
+
+        });
+    </script>
+
+</body>
+</html>
