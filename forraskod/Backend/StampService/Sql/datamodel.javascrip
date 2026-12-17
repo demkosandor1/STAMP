@@ -1,0 +1,120 @@
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+public record ClientTag(
+    int             ctagId,
+    Integer         ctagShopId,
+    Integer         ctagClientId,
+    Integer         ctagLabelId,
+    String          ctagValue,
+    Short           ctagHidden
+) {}
+
+public record Clients(
+    int             cliId,
+    Integer         cliShopId,  // → shop.shop_id
+    String          cliName,
+    Short           cliHidden
+) {}
+
+public record Events(
+    int             evnId,
+    Integer         evnShopId,
+    Integer         evnItemId,  // → item.item_id
+    LocalDate       evnDate,
+    Integer         evnSrvId,  // → services.srv_id
+    BigDecimal      evnMeasure,
+    BigDecimal      evnPrice,
+    BigDecimal      evnTotal,
+    String          evnUnit,
+    String          evnComment,
+    Integer         evnWrkId,  // → workers.wrk_id
+    Integer         evnUsrId,  // → users.usr_id
+    LocalDateTime   evnCreated,
+    Short           evnHidden
+) {}
+
+public record Item(
+    int             itemId,
+    Integer         itemShopId,
+    int             itemClientId,
+    String          itemName,
+    Short           itemHidden
+) {}
+
+public record ItemTag(
+    int             itagId,
+    Integer         itagShopId,
+    Integer         itagItemId,  // → item.item_id
+    Integer         itagLabelId,  // → labels.lbl_id
+    String          itagValue,
+    Short           column1
+) {}
+
+public record Labels(
+    int             lblId,
+    Integer         lblShopId,
+    String          lblTable,
+    Integer         lblListorder,
+    String          lblLabel,
+    String          lblValueType,
+    BigDecimal      lblValueLen,
+    Short           lblHidden
+) {}
+
+public record Services(
+    int             srvId,
+    Integer         srvShopId,
+    String          srvName,
+    BigDecimal      srvMeasure,
+    BigDecimal      srvPrice,
+    String          srvUnit,
+    Short           srvHidden
+) {}
+
+public record Shop(
+    int             shopId,
+    String          shopName,
+    Short           shopHidden
+) {}
+
+public record ShopTags(
+    int             stagId,
+    Integer         stagShopId,  // → shop.shop_id
+    Integer         stagLabelId,
+    String          stagParamname,
+    String          stagValue,
+    Short           stagHidden
+) {}
+
+public record Tables(
+    String          tblId,
+    String          tblName,
+    String          tblComment
+) {}
+
+public record Users(
+    int             usrId,
+    int             usrShopId,
+    int             usrRank,
+    String          usrName,
+    String          usrEmail,
+    String          usrLongname,
+    String          usrPhone,
+    String          usrPwdReminder,
+    String          usrPwd,
+    Integer         usrExpire,
+    LocalDateTime   usrCreated,
+    String          usrComment,
+    Short           usrHidden
+) {}
+
+public record Workers(
+    int             wrkId,
+    Integer         wrkShopId,
+    String          wrkName,
+    String          wrkJobTitle,
+    Short           wrkHidden,
+    String          wrkComment
+) {}

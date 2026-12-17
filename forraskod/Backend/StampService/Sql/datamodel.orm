@@ -1,0 +1,166 @@
+model ClientTag {
+  ctagId        Int         @id @default(autoincrement()) @map("ctag_id")
+  ctagShopId    Int?        @map("ctag_shop_id")
+  ctagClientId  Int?        @map("ctag_client_id")
+  ctagLabelId   Int?        @map("ctag_label_id")
+  ctagValue     String?     @db.VarChar(200) @map("ctag_value")
+  ctagHidden    Int?        @map("ctag_hidden")
+
+  @@map("client_tag")
+}
+
+model Clients {
+  cliId      Int         @id @default(autoincrement()) @map("cli_id")
+  cliShopId  Int?        @map("cli_shop_id")
+  cliName    String?     @db.VarChar(50) @map("cli_name")
+  cliHidden  Int?        @map("cli_hidden")
+
+  shop       Shop?       @relation(fields: [cliShopId], references: [shopId])
+
+  @@map("clients")
+}
+
+model Events {
+  evnId       Int         @id @default(autoincrement()) @map("evn_id")
+  evnShopId   Int?        @map("evn_shop_id")
+  evnItemId   Int?        @map("evn_item_id")
+  evnDate     DateTime?   @db.Date @map("evn_date")
+  evnSrvId    Int?        @map("evn_srv_id")
+  evnMeasure  Decimal?    @db.Decimal(8, 3) @map("evn_measure")
+  evnPrice    Decimal?    @db.Decimal(8, 2) @map("evn_price")
+  evnTotal    Decimal?    @db.Decimal(8, 2) @map("evn_total")
+  evnUnit     String?     @db.VarChar(10) @map("evn_unit")
+  evnComment  String?     @db.VarChar(100) @map("evn_comment")
+  evnWrkId    Int?        @map("evn_wrk_id")
+  evnUsrId    Int?        @map("evn_usr_id")
+  evnCreated  DateTime    @map("evn_created")
+  evnHidden   Int?        @map("evn_hidden")
+
+  workers     Workers?    @relation(fields: [evnWrkId], references: [wrkId])
+  services    Services?   @relation(fields: [evnSrvId], references: [srvId])
+  item        Item?       @relation(fields: [evnItemId], references: [itemId])
+  users       Users?      @relation(fields: [evnUsrId], references: [usrId])
+
+  @@map("events")
+}
+
+model Item {
+  itemId        Int         @id @default(autoincrement()) @map("item_id")
+  itemShopId    Int?        @map("item_shop_id")
+  itemClientId  Int         @map("item_client_id")
+  itemName      String?     @db.VarChar(200) @map("item_name")
+  itemHidden    Int?        @map("item_hidden")
+
+  events        Events[]
+  itemTag       ItemTag[]
+
+  @@map("item")
+}
+
+model ItemTag {
+  itagId       Int         @id @default(autoincrement()) @map("itag_id")
+  itagShopId   Int?        @map("itag_shop_id")
+  itagItemId   Int?        @map("itag_item_id")
+  itagLabelId  Int?        @map("itag_label_id")
+  itagValue    String?     @db.VarChar(200) @map("itag_value")
+  column1      Int?        @map("Column1")
+
+  item         Item?       @relation(fields: [itagItemId], references: [itemId])
+  labels       Labels?     @relation(fields: [itagLabelId], references: [lblId])
+
+  @@map("item_tag")
+}
+
+model Labels {
+  lblId         Int         @id @default(autoincrement()) @map("lbl_id")
+  lblShopId     Int?        @map("lbl_shop_id")
+  lblTable      String?     @db.VarChar(3) @map("lbl_table")
+  lblListorder  Int?        @map("lbl_listorder")
+  lblLabel      String?     @db.VarChar(30) @map("lbl_label")
+  lblValueType  String      @db.VarChar(1) @map("lbl_value_type")
+  lblValueLen   Decimal     @db.Decimal(28, 2) @map("lbl_value_len")
+  lblHidden     Int?        @map("lbl_hidden")
+
+  itemTag       ItemTag[]
+
+  @@map("labels")
+}
+
+model Services {
+  srvId       Int         @id @default(autoincrement()) @map("srv_id")
+  srvShopId   Int?        @map("srv_shop_id")
+  srvName     String?     @db.VarChar(100) @map("srv_name")
+  srvMeasure  Decimal?    @db.Decimal(8, 3) @map("srv_measure")
+  srvPrice    Decimal?    @db.Decimal(8, 2) @map("srv_price")
+  srvUnit     String?     @db.VarChar(12) @map("srv_unit")
+  srvHidden   Int?        @map("srv_hidden")
+
+  events      Events[]
+
+  @@map("services")
+}
+
+model Shop {
+  shopId      Int         @id @default(autoincrement()) @map("shop_id")
+  shopName    String      @db.VarChar(40) @map("shop_name")
+  shopHidden  Int?        @map("shop_hidden")
+
+  clients     Clients[]
+  shopTags    ShopTags[]
+
+  @@map("shop")
+}
+
+model ShopTags {
+  stagId         Int         @id @default(autoincrement()) @map("stag_id")
+  stagShopId     Int?        @map("stag_shop_id")
+  stagLabelId    Int?        @map("stag_label_id")
+  stagParamname  String?     @db.VarChar(20) @map("stag_paramname")
+  stagValue      String?     @db.VarChar(120) @map("stag_value")
+  stagHidden     Int?        @map("stag_hidden")
+
+  shop           Shop?       @relation(fields: [stagShopId], references: [shopId])
+
+  @@map("shop_tags")
+}
+
+model Tables {
+  tblId       String      @db.VarChar(4) @map("tbl_id")
+  tblName     String?     @db.VarChar(20) @map("tbl_name")
+  tblComment  String?     @db.VarChar(200) @map("tbl_comment")
+
+  @@map("tables")
+}
+
+model Users {
+  usrId           Int         @id @default(autoincrement()) @map("usr_id")
+  usrShopId       Int         @map("usr_shop_id")
+  usrRank         Int         @map("usr_rank")
+  usrName         String      @db.VarChar(20) @map("usr_name")
+  usrEmail        String?     @db.VarChar(50) @map("usr_email")
+  usrLongname     String?     @db.VarChar(50) @map("usr_longname")
+  usrPhone        String?     @db.VarChar(20) @map("usr_phone")
+  usrPwdReminder  String?     @db.VarChar(50) @map("usr_pwd_reminder")
+  usrPwd          String?     @db.VarChar(64) @map("usr_pwd")
+  usrExpire       Int?        @map("usr_expire")
+  usrCreated      DateTime?   @map("usr_created")
+  usrComment      String?     @db.VarChar(100) @map("usr_comment")
+  usrHidden       Int?        @map("usr_hidden")
+
+  events          Events[]
+
+  @@map("users")
+}
+
+model Workers {
+  wrkId        Int         @id @default(autoincrement()) @map("wrk_id")
+  wrkShopId    Int?        @map("wrk_shop_id")
+  wrkName      String?     @db.VarChar(50) @map("wrk_name")
+  wrkJobTitle  String?     @db.VarChar(50) @map("wrk_job_title")
+  wrkHidden    Int?        @map("wrk_hidden")
+  wrkComment   String?     @db.VarChar(200) @map("wrk_comment")
+
+  events       Events[]
+
+  @@map("workers")
+}

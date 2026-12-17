@@ -1,0 +1,15 @@
+CREATE TABLE `users` (
+  `usr_id` int NOT NULL AUTO_INCREMENT,
+  `usr_shop_id` int NOT NULL DEFAULT '1',
+  `usr_rank` int NOT NULL DEFAULT '0' COMMENT '32:admin 16:boss 8:delete 4:edit 2:create 1:readonly 0:guest -1:disabled',
+  `usr_name` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'min 4 char ékezet hibát okozhat',
+  `usr_email` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT 'email  name 4 char',
+  `usr_longname` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT 'Long name',
+  `usr_phone` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `usr_pwd_reminder` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT 'for forgetted password',
+  `usr_pwd` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT 'Encrypted',
+  `usr_expire` int DEFAULT '300' COMMENT 'inactivity time  before kick out in seconds',
+  `usr_created` datetime DEFAULT CURRENT_TIMESTAMP,
+  `usr_comment` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `usr_hidden` tinyint DEFAULT '0',
+) 

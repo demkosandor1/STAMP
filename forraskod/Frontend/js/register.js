@@ -52,11 +52,11 @@ form.addEventListener("submit", async function(event) {
 
     // javascript-objektum létrehozása
     const registrationData = {
-        user_name: username,
-        user_email: email,
-        user_plainpwd: password,
-        user_longname: fullname,
-        user_phone: phone
+        usr_name: username,
+        usr_email: email,
+        usr_plainpwd: password,
+        usr_longname: fullname,
+        usr_phone: phone
     };
 
     // JSON-formátumba alakítás

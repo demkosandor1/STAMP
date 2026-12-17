@@ -1,33 +1,70 @@
 [
   {
+    "ContainingType": "StampService.Program\u002B\u003C\u003Ec",
+    "Method": "\u003CMain\u003Eb__1_1",
+    "RelativePath": "ping",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "EndpointName": "GetPing"
+  },
+  {
     "ContainingType": "StampService.Controllers.UsersController",
-    "Method": "Index",
+    "Method": "GetUsers",
     "RelativePath": "stamp/Users",
     "HttpMethod": "GET",
     "IsController": true,
     "Order": 0,
     "Parameters": [],
-    "ReturnTypes": []
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.IEnumerable\u00601[[StampService.Users, StampService, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
   },
   {
     "ContainingType": "StampService.Controllers.UsersController",
-    "Method": "Create",
+    "Method": "CreateUser",
     "RelativePath": "stamp/Users",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
     "Parameters": [
       {
-        "Name": "userDto",
-        "Type": "System.Object",
+        "Name": "user",
+        "Type": "StampService.Users",
         "IsRequired": true
       }
     ],
-    "ReturnTypes": []
+    "ReturnTypes": [
+      {
+        "Type": "StampService.Users",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
   },
   {
     "ContainingType": "StampService.Controllers.UsersController",
-    "Method": "Details",
+    "Method": "GetUser",
     "RelativePath": "stamp/Users/{id}",
     "HttpMethod": "GET",
     "IsController": true,
@@ -39,11 +76,21 @@
         "IsRequired": true
       }
     ],
-    "ReturnTypes": []
+    "ReturnTypes": [
+      {
+        "Type": "StampService.Users",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
   },
   {
     "ContainingType": "StampService.Controllers.UsersController",
-    "Method": "Edit",
+    "Method": "UpdateUser",
     "RelativePath": "stamp/Users/{id}",
     "HttpMethod": "PUT",
     "IsController": true,
@@ -55,8 +102,8 @@
         "IsRequired": true
       },
       {
-        "Name": "userDto",
-        "Type": "System.Object",
+        "Name": "user",
+        "Type": "StampService.Users",
         "IsRequired": true
       }
     ],
@@ -64,7 +111,7 @@
   },
   {
     "ContainingType": "StampService.Controllers.UsersController",
-    "Method": "Delete",
+    "Method": "DeleteUser",
     "RelativePath": "stamp/Users/{id}",
     "HttpMethod": "DELETE",
     "IsController": true,
@@ -80,55 +127,21 @@
   },
   {
     "ContainingType": "StampService.Controllers.UsersController",
-    "Method": "GetList",
-    "RelativePath": "stamp/Users/list",
-    "HttpMethod": "GET",
+    "Method": "Login",
+    "RelativePath": "stamp/Users/login",
+    "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
-    "Parameters": [],
-    "ReturnTypes": [
+    "Parameters": [
       {
-        "Type": "System.Collections.Generic.List\u00601[[StampService.Users, StampService, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-        "MediaTypes": [
-          "text/plain",
-          "application/json",
-          "text/json"
-        ],
-        "StatusCode": 200
+        "Name": "request",
+        "Type": "StampService.Models.LoginRequest",
+        "IsRequired": true
       }
-    ]
-  },
-  {
-    "ContainingType": "StampService.Controllers.UsersController",
-    "Method": "GetList2",
-    "RelativePath": "stamp/Users/list2",
-    "HttpMethod": "GET",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [],
+    ],
     "ReturnTypes": [
       {
-        "Type": "System.Collections.Generic.List\u00601[[StampService.Users, StampService, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-        "MediaTypes": [
-          "text/plain",
-          "application/json",
-          "text/json"
-        ],
-        "StatusCode": 200
-      }
-    ]
-  },
-  {
-    "ContainingType": "StampService.Controllers.UsersController",
-    "Method": "GetList3",
-    "RelativePath": "stamp/Users/list3",
-    "HttpMethod": "GET",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [],
-    "ReturnTypes": [
-      {
-        "Type": "System.Collections.Generic.List\u00601[[System.Collections.Generic.Dictionary\u00602[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Object, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "Type": "StampService.Models.LoginResponse",
         "MediaTypes": [
           "text/plain",
           "application/json",
