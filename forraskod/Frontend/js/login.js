@@ -1,5 +1,5 @@
-document.getElementById("username").value = "TesztUser";
-document.getElementById("password").value = "Teszt1234";
+document.getElementById("username").value = "1234";
+document.getElementById("password").value = "1234";
 
 // HTML-elemek kiválasztása
 const form = document.getElementById("loginForm");
@@ -17,17 +17,18 @@ form.addEventListener("submit", async function (event) {
     const username = document.getElementById("username").value.trim();
     const password = document.getElementById("password").value;
     // Adatok ellenőrzése
-if (username === "" || password === "") {
-    message.textContent = "Mindkét mező kitöltése kötelező!";
-    message.style.color = "red";
-    return;
-}
 
     // JavaScript-objektum létrehozása
     const loginData = {
         usr_name: username,
         usr_plainpwd: password
     };
+
+if (username === "" || password === "") {
+    message.textContent = "Mindkét mező kitöltése kötelező!";
+    message.style.color = "red";
+    return;
+}
 
     const jsonData = JSON.stringify(loginData);
 
@@ -40,7 +41,7 @@ submitButton.disabled = true;
 submitButton.textContent = "Bejelentkezés folyamatban...";
 
 try {
-
+    console.log("kérés küldes elott");
     // HTTP-kérés küldése a backendnek
     const response = await fetch(apiUrl, {
         method: "POST",
@@ -49,7 +50,9 @@ try {
         },
         body: jsonData
     });
-
+    console.log("kérés elkuldve");
+    const responseText = await response.text();
+    console.log("Szerver válasza:", responseText);
     // Szerver válaszának feldolgozása
     if (response.ok) {
         message.textContent = "Sikeres bejelentkezés!";
@@ -78,7 +81,7 @@ try {
 
     submitButton.disabled = false;
     submitButton.textContent = "Bejelentkezés";
-
+    console.log(response.text);
 }
 
 });
