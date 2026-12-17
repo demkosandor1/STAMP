@@ -16,19 +16,18 @@ form.addEventListener("submit", async function (event) {
     // Beviteli mezők értékeinek kiolvasása
     const username = document.getElementById("username").value.trim();
     const password = document.getElementById("password").value;
-
-    // JavaScript-objektum létrehozása
-    const loginData = {
-        usr_username: username,
-        usr_plainpwd: password
-    };
-
     // Adatok ellenőrzése
 if (username === "" || password === "") {
     message.textContent = "Mindkét mező kitöltése kötelező!";
     message.style.color = "red";
     return;
 }
+
+    // JavaScript-objektum létrehozása
+    const loginData = {
+        usr_name: username,
+        usr_plainpwd: password
+    };
 
     const jsonData = JSON.stringify(loginData);
 
