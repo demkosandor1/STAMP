@@ -1,7 +1,11 @@
+document.getElementById("username").value = "TesztUser";
+document.getElementById("password").value = "Teszt1234";
+
 // HTML-elemek kiválasztása
 const form = document.getElementById("loginForm");
 const message = document.getElementById("message");
 const submitButton = form.querySelector('button[type="submit"]');
+
 
 // Űrlap elküldésének kezelése
 form.addEventListener("submit", async function (event) {
@@ -10,17 +14,17 @@ form.addEventListener("submit", async function (event) {
     message.textContent = "";
 
     // Beviteli mezők értékeinek kiolvasása
-    const email = document.getElementById("email").value.trim();
+    const username = document.getElementById("username").value.trim();
     const password = document.getElementById("password").value;
 
     // JavaScript-objektum létrehozása
     const loginData = {
-        usr_email: email,
+        usr_username: username,
         usr_plainpwd: password
     };
 
     // Adatok ellenőrzése
-if (email === "" || password === "") {
+if (username === "" || password === "") {
     message.textContent = "Mindkét mező kitöltése kötelező!";
     message.style.color = "red";
     return;
@@ -30,7 +34,7 @@ if (email === "" || password === "") {
 
 
 // Backend ideiglenes elérési útvonala
-const apiUrl = "https://localhost:7231/stamp/Users/login";
+const apiUrl = "https://localhost:7231/stamp/Users/Login";
 
 // Bejelentkezési gomb letiltása
 submitButton.disabled = true;
