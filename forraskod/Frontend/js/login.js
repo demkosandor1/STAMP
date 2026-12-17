@@ -15,8 +15,8 @@ form.addEventListener("submit", async function (event) {
 
     // JavaScript-objektum létrehozása
     const loginData = {
-        user_email: email,
-        user_plainpwd: password
+        usr_email: email,
+        usr_plainpwd: password
     };
 
     // Adatok ellenőrzése
