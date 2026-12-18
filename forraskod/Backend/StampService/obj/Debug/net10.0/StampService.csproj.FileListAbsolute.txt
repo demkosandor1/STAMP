@@ -50,7 +50,6 @@ C:\STAMP\forraskod\Backend\StampService\bin\Debug\net10.0\Microsoft.EntityFramew
 C:\STAMP\forraskod\Backend\StampService\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.Abstractions.dll
 C:\STAMP\forraskod\Backend\StampService\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.Relational.dll
 C:\STAMP\forraskod\Backend\StampService\bin\Debug\net10.0\Pomelo.EntityFrameworkCore.MySql.dll
-C:\STAMP\forraskod\Backend\StampService\obj\Debug\net10.0\compressed\xaqonlx3em-{0}-v1scsza467-v1scsza467.gz
 C:\STAMP\forraskod\Backend\StampService\bin\Debug\net10.0\Scalar.AspNetCore.dll
 C:\Stamp.local\Backendv4.0\StampService\bin\Debug\net10.0\appsettings.Development.json
 C:\Stamp.local\Backendv4.0\StampService\bin\Debug\net10.0\appsettings.json
@@ -241,3 +240,4 @@ C:\STAMP\forraskod\Backend\StampService\bin\Debug\net10.0\Serilog.Settings.Confi
 C:\STAMP\forraskod\Backend\StampService\bin\Debug\net10.0\Serilog.Sinks.Console.dll
 C:\STAMP\forraskod\Backend\StampService\bin\Debug\net10.0\Serilog.Sinks.Debug.dll
 C:\STAMP\forraskod\Backend\StampService\bin\Debug\net10.0\Serilog.Sinks.File.dll
+C:\STAMP\forraskod\Backend\StampService\obj\Debug\net10.0\compressed\xaqonlx3em-{0}-cmcjlrhf1v-cmcjlrhf1v.gz

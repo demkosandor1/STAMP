@@ -1,7 +1,7 @@
 [
   {
     "ContainingType": "StampService.Program\u002B\u003C\u003Ec",
-    "Method": "\u003CMain\u003Eb__1_1",
+    "Method": "\u003CMain\u003Eb__2_1",
     "RelativePath": "ping",
     "HttpMethod": "GET",
     "IsController": false,
@@ -128,7 +128,7 @@
   {
     "ContainingType": "StampService.Controllers.UsersController",
     "Method": "Login",
-    "RelativePath": "stamp/Users/login",
+    "RelativePath": "stamp/Users/Login",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,

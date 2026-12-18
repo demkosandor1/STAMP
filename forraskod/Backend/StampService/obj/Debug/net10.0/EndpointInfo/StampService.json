@@ -225,7 +225,7 @@
         }
       }
     },
-    "/stamp/Users/login": {
+    "/stamp/Users/Login": {
       "post": {
         "tags": [
           "Users"
@@ -318,15 +318,14 @@
     "schemas": {
       "LoginRequest": {
         "required": [
-          "usr_name",
-          "usr_pwd"
+          "usr_name"
         ],
         "type": "object",
         "properties": {
           "usr_name": {
             "type": "string"
           },
-          "usr_pwd": {
+          "usr_plainpwd": {
             "type": "string"
           }
         }
@@ -417,7 +416,6 @@
           "usr_name": {
             "maxLength": 20,
             "minLength": 4,
-            "pattern": "^[a-zA-Z0-9_.-]+$",
             "type": "string"
           },
           "usr_email": {
@@ -459,6 +457,11 @@
               "null",
               "string"
             ]
+          },
+          "usr_plainpwd": {
+            "maxLength": 20,
+            "minLength": 0,
+            "type": "string"
           },
           "usr_expire": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",

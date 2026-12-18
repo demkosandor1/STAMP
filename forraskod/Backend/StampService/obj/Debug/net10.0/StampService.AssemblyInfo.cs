@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("StampService")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0fddefc0b30ec17b38d496476bb99cf6fb968733")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b2b7bbf93ac0345df4c6a231ff4c61c1815d195a")]
 [assembly: System.Reflection.AssemblyProductAttribute("StampService")]
 [assembly: System.Reflection.AssemblyTitleAttribute("StampService")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

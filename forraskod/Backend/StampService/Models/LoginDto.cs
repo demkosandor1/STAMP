@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+// itt tarolja a http keresek bejovo es visszadatt parametereit
 namespace StampService.Models
 {
     public class LoginRequest
@@ -6,8 +7,10 @@ namespace StampService.Models
         [Required]
         public string usr_name { get; set; } = string.Empty;
 
-        [Required]
-        public string usr_pwd { get; set; } = string.Empty;
+       //  [Required]
+        public string usr_plainpwd { get; set; } = string.Empty;
+
+
     }
 
     public class LoginResponse
@@ -18,7 +21,9 @@ namespace StampService.Models
         public string? usr_longname { get; set; }
         public string? usr_email { get; set; }
         public int usr_rank { get; set; }
-        // public  List<string> permissions { get; set; } = new();
         public int? usr_expire { get; set; }
+        
+     //   public int? usr_ninxcsilyen { get; set; }
+
     }
 }

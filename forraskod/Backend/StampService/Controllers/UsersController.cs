@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MySqlConnector;
 using StampService.Models;
 using System.Linq.Expressions;
 using System.Security.Cryptography;
 using System.Text;
+// using System.Diagnostics;
 
 namespace StampService.Controllers
 {
@@ -14,14 +16,15 @@ namespace StampService.Controllers
     // [Authorize]
     public class UsersController : ControllerBase
     {
+        
         private readonly string _connectionString;
         public UsersController(IConfiguration configuration)
         {
             _connectionString = configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("Hiányzó adatbázis kapcsolat!");
-            Console.WriteLine("hello from cronroller.cs");
+            Console.WriteLine("hello from Userscronroller.cs");
         }
-
+        
         // GET: api/users (Összes felhasználó lekérdezése)
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Users>>> GetUsers()
@@ -71,15 +74,20 @@ namespace StampService.Controllers
             return NotFound(new { message = "A felhasználó nem található." });
         }
 
-        // POST: api/users (Új felhasználó létrehozása)
-        [HttpPost]
+        // POST: stamp/users (uj user)
+        //  const apiUrl = "https://localhost:7231/stamp/Users";
+        //mukodik
+        
+        [HttpPost] //mukodik
         public async Task<ActionResult<Users>> CreateUser([FromBody] Users user)
         {
             await using var connection = new MySqlConnection(_connectionString);
             await connection.OpenAsync();
-
-            var hashedPwd = string.IsNullOrEmpty(user.usr_pwd) ? null : ComputeSha256Hash(user.usr_pwd);
-
+            
+            
+            var hashedPwd = string.IsNullOrEmpty(user.usr_plainpwd) ? null : ComputeSha256Hash(user.usr_plainpwd);
+           Console.WriteLine("usr_pwd2");
+            
             var query = @"INSERT INTO users 
                           (usr_shop_id, usr_rank, usr_name, usr_email, usr_longname, usr_phone, 
                            usr_pwd_reminder, usr_pwd, usr_expire, usr_comment, usr_hidden) 
@@ -89,7 +97,7 @@ namespace StampService.Controllers
                           SELECT LAST_INSERT_ID();";
 
             await using var command = new MySqlCommand(query, connection);
-            command.Parameters.AddWithValue("@shopId", user.usr_shop_id);
+            command.Parameters.AddWithValue("@shopId", Program.SHOP_ID);
             command.Parameters.AddWithValue("@rank", user.usr_rank);
             command.Parameters.AddWithValue("@name", user.usr_name);
             command.Parameters.AddWithValue("@email", (object?)user.usr_email ?? DBNull.Value);
@@ -106,6 +114,55 @@ namespace StampService.Controllers
             user.usr_created = DateTime.Now;
 
             return CreatedAtAction(nameof(GetUser), new { id = user.usr_id }, user);
+        }
+        // POST: stamp/Users/Login
+        
+        // Java const apiUrl = "https://localhost:7231/stamp/Users/Login";
+        
+        [HttpPost("Login")] //nem mukodik !
+        public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginRequest request)
+        {
+            Console.WriteLine($"Login kísérlet: {request.usr_name}");
+
+            await using var connection = new MySqlConnection(_connectionString);
+            await connection.OpenAsync();
+
+            var query = @"SELECT usr_id, usr_shop_id, usr_rank, usr_name,
+                         usr_longname, usr_expire, usr_hidden, usr_email
+                  FROM users 
+                  WHERE usr_name = @name 
+                    AND usr_shop_id = @shopId 
+                    AND COALESCE(usr_hidden, 0) < 1
+                    AND COALESCE(usr_rank, 0) > -1
+                    AND usr_pwd = @pwd
+                  LIMIT 1";
+
+            var inputHash = ComputeSha256Hash(request.usr_plainpwd);
+            Console.WriteLine($"Keresett ShopId: {Program.SHOP_ID}, Generált Hash: {inputHash}");
+
+            await using var command = new MySqlCommand(query, connection);
+            command.Parameters.AddWithValue("@name", request.usr_name);
+            command.Parameters.AddWithValue("@shopId", Program.SHOP_ID);
+            command.Parameters.AddWithValue("@pwd", inputHash);
+
+            await using var reader = await command.ExecuteReaderAsync();
+
+            if (!await reader.ReadAsync())
+            {
+                Console.WriteLine("Nincs találat az adatbázisban!");
+                return Unauthorized(new { message = "Hibás felhasználónév vagy jelszó." });
+            }
+            var response = new LoginResponse
+            {
+                usr_id = reader.GetInt32("usr_id"),
+                usr_shop_id = reader.GetInt32("usr_shop_id"),
+                usr_name = reader.GetString("usr_name"),
+                usr_longname = reader.IsDBNull(reader.GetOrdinal("usr_longname")) ? null : reader.GetString("usr_longname"),
+                usr_email = reader.IsDBNull(reader.GetOrdinal("usr_email")) ? null : reader.GetString("usr_email"),
+                usr_rank = reader.IsDBNull(reader.GetOrdinal("usr_rank")) ? 0 : reader.GetInt32("usr_rank"),
+                usr_expire = reader.IsDBNull(reader.GetOrdinal("usr_expire")) ? 300 : reader.GetInt32("usr_expire")
+            };
+            return Ok(response);
         }
 
         // PUT: api/users/5 (Felhasználó módosítása)
@@ -130,7 +187,7 @@ namespace StampService.Controllers
 
             await using var command = new MySqlCommand(query, connection);
             command.Parameters.AddWithValue("@id", id);
-            command.Parameters.AddWithValue("@shopId", user.usr_shop_id);
+            command.Parameters.AddWithValue("@SHOP_ID", user.usr_shop_id);
             command.Parameters.AddWithValue("@rank", user.usr_rank);
             command.Parameters.AddWithValue("@name", user.usr_name);
             command.Parameters.AddWithValue("@email", (object?)user.usr_email ?? DBNull.Value);
@@ -169,83 +226,10 @@ namespace StampService.Controllers
 
             return NoContent();
         }
-        // POST: api/users/login
-        [HttpPost("login")]
-        public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginRequest request)
-        {
-            await using var connection = new MySqlConnection(_connectionString);
-            await connection.OpenAsync();
-            /* authentikáció
-             var claims = new List<Claim>
-{           new Claim(ClaimTypes.Name, "felhasznalo@pelda.hu"),
-            new Claim(ClaimTypes.Role, "Admin")
-}           ;
-
-            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-            await HttpContext.SignInAsync(
-             CookieAuthenticationDefaults.AuthenticationScheme,
-            new ClaimsPrincipal(claimsIdentity)); 
-             */
-            /*
-             kijelenteztetés
-             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationSch
-             */
-
-
-            var query = @"SELECT usr_id, usr_shop_id, usr_rank, usr_name, usr_email, 
-                                 usr_longname, usr_pwd, usr_expire, usr_hidden 
-                          FROM users 
-                          WHERE usr_name = @name 
-                          LIMIT 1";
-
-            await using var command = new MySqlCommand(query, connection);
-            command.Parameters.AddWithValue("@name", request.usr_name);
-
-            await using var reader = await command.ExecuteReaderAsync();
-            if (!await reader.ReadAsync())
-            {
-                return Unauthorized(new { message = "Hibás felhasználónév vagy jelszó." });
-            }
-
-            // Rejtett (töröltnek jelölt) felhasználó ellenőrzése
-            var isHidden = !reader.IsDBNull(reader.GetOrdinal("usr_hidden")) && reader.GetSByte("usr_hidden") != 0;
-            if (isHidden)
-            {
-                return Unauthorized(new { message = "A felhasználói fiók inaktív." });
-            }
-
-            // Jogosultság (usr_rank) ellenőrzése
-            var rank = reader.GetInt32("usr_rank");
-            if (rank < 0)
-            {
-                return StatusCode(StatusCodes.Status403Forbidden, new { message = "A felhasználói fiók le van tiltva." });
-            }
-
-            // Jelszó ellenőrzése (SHA-256 hash összehasonlítás)
-            var storedHash = reader.IsDBNull(reader.GetOrdinal("usr_pwd")) ? null : reader.GetString("usr_pwd");
-            var inputHash = ComputeSha256Hash(request.usr_pwd);
-
-            if (string.IsNullOrEmpty(storedHash) || !string.Equals(storedHash, inputHash, StringComparison.OrdinalIgnoreCase))
-            {
-                return Unauthorized(new { message = "Hibás felhasználónév vagy jelszó." });
-            }
-
-            // Sikeres belépés válasz összeállítása
-            var response = new LoginResponse
-            {
-                usr_id = reader.GetInt32("usr_id"),
-                usr_shop_id = reader.GetInt32("usr_shop_id"),
-                usr_name = reader.GetString("usr_name"),
-                usr_longname = reader.IsDBNull(reader.GetOrdinal("usr_longname")) ? null : reader.GetString("usr_longname"),
-                usr_email = reader.IsDBNull(reader.GetOrdinal("usr_email")) ? null : reader.GetString("usr_email"),
-                usr_rank = rank,
-                //usr_expire = reader.IsDBNull(reader.GetOrdinal("usr_expire")) ? 300 : reader.GetInt32("usr_expire")
-            };
-
-            return Ok(response);
-        }
-        // -
         
+        // -
+
+
         // Segédmetódus az adatok kiolvasásához és a NULL értékek kezeléséhez
         private static Users MapReaderToUser(MySqlDataReader reader)
         {
@@ -266,6 +250,7 @@ namespace StampService.Controllers
             };
         }
 
+
         // Segédmetódus a 64 karakteres SHA-256 jelszó hash készítéséhez
         private static string ComputeSha256Hash(string rawData)
         {
@@ -275,7 +260,8 @@ namespace StampService.Controllers
             {
                 builder.Append(b.ToString("x2"));
             }
+            Console.WriteLine($"builder  tostring {builder.ToString()}");
             return builder.ToString();
-        }
+        }   
     }
 }

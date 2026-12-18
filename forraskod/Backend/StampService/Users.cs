@@ -10,7 +10,7 @@ namespace StampService
 
         [Required]
         [StringLength(20, MinimumLength = 4, ErrorMessage = "A felhasználónév 4 és 20 karakter között legyen.")]
-        [RegularExpression(@"^[a-zA-Z0-9_.-]+$", ErrorMessage = "A felhasználónév nem tartalmazhat ékezeteket vagy speciális karaktereket.")]
+//        [RegularExpression(@"^[a-zA-Z0-9_.-]+$", ErrorMessage = "A felhasználónév nem tartalmazhat ékezeteket vagy speciális karaktereket.")]
         public string usr_name { get; set; } = string.Empty;
 
         [StringLength(50)]
@@ -29,6 +29,11 @@ namespace StampService
         [StringLength(64)]
         public string? usr_pwd { get; set; }
 
+     //   [Required]
+     //   [StringLength(20, MinimumLength = 4, ErrorMessage = "A jelszo 4 és 20 karakter között legyen.")]
+        [StringLength(20)]
+        public string usr_plainpwd { get; set; } = string.Empty ;
+        
         public int? usr_expire { get; set; } = 300;
         public DateTime? usr_created { get; set; }
 

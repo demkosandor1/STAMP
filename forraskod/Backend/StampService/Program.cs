@@ -6,10 +6,13 @@ using Scalar.AspNetCore;
 using Serilog;
 namespace StampService
 {
+    
     public class Program
     {
-        public static string? salt;
+        public static string? SALT;
+        public static int? SHOP_ID;
         //--- public static string? connString;
+        
 
         public static void Main(string[] args)
         {
@@ -22,7 +25,12 @@ namespace StampService
             try
             {
                 var builder = WebApplication.CreateBuilder(args);
-                salt = builder.Configuration["STAMPSettings:SALT"];
+                SALT = builder.Configuration["STAMPSettings:SALT"];
+                SHOP_ID = builder.Configuration.GetValue<int>("STAMPsettings:SHOP_ID"); ;
+                //    ["STAMPSettings:SALT"];
+                Console.WriteLine($" SALT = {SALT}");
+                Console.WriteLine($" SHOP_ID= {SHOP_ID}");
+
                 //--- connString = builder.Configuration.GetConnectionString("DefaultConnection");
 
 
@@ -72,7 +80,7 @@ namespace StampService
                     app.MapOpenApi();
                     app.MapScalarApiReference();
                 }
-                Console.WriteLine("hello from program.cs");
+                Console.WriteLine($"hello from program.cs SHOP_ID={SHOP_ID}");
                 app.UseExceptionHandler();
                 app.UseHttpsRedirection();
                 app.UseCors("AllowFrontend");
