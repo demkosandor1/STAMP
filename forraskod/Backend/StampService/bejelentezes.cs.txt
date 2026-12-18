@@ -1,0 +1,36 @@
+Adatok mentése belépéskor (Login Controller / Page):
+csharp
+// Példa adatok az adatbázisból történő ellenőrzés után
+int userId = 42;
+string userRank = "Admin";
+
+var claims = new List<Claim>
+{
+    new Claim(ClaimTypes.NameIdentifier, userId.ToString()), // user_id tárolása
+    new Claim(ClaimTypes.Role, userRank),                    // user_rank tárolása (szerepkörként)
+    new Claim("CustomRank", userRank)                        // Opcionális egyedi kulcs, ha több rang-szint van
+};
+
+var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+await HttpContext.SignInAsync(
+    CookieAuthenticationDefaults.AuthenticationScheme,
+    new ClaimsPrincipal(identity));
+Körültekintően használja a kódot.
+Adatok kiolvasása bárhol az alkalmazásban (Controllerben vagy Razor nézetben):
+csharp
+// user_id kiolvasása
+string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+// user_rank kiolvasása
+string? userRank = User.FindFirstValue(ClaimTypes.Role);
+
+// Ellenőrzés, hogy a felhasználónak van-e adott rangja
+bool isAdmin = User.IsInRole("Admin");
+Körültekintően használja a kódot.
+Oldalak védelme rang alapján:
+csharp
+[Authorize(Roles = "Admin,Moderator")] // Csak ezekkel a rangokkal érhető el
+public IActionResult AdminPanel()
+{
+    return View();
+}
