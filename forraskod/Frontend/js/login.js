@@ -1,7 +1,11 @@
+document.getElementById("username").value = "1234";
+document.getElementById("password").value = "1234";
+
 // HTML-elemek kiválasztása
 const form = document.getElementById("loginForm");
 const message = document.getElementById("message");
 const submitButton = form.querySelector('button[type="submit"]');
+
 
 // Űrlap elküldésének kezelése
 form.addEventListener("submit", async function (event) {
@@ -10,17 +14,17 @@ form.addEventListener("submit", async function (event) {
     message.textContent = "";
 
     // Beviteli mezők értékeinek kiolvasása
-    const email = document.getElementById("email").value.trim();
+    const username = document.getElementById("username").value.trim();
     const password = document.getElementById("password").value;
+    // Adatok ellenőrzése
 
     // JavaScript-objektum létrehozása
     const loginData = {
-        user_email: email,
-        user_plainpwd: password
+        usr_name: username,
+        usr_plainpwd: password
     };
 
-    // Adatok ellenőrzése
-if (email === "" || password === "") {
+if (username === "" || password === "") {
     message.textContent = "Mindkét mező kitöltése kötelező!";
     message.style.color = "red";
     return;
@@ -30,14 +34,14 @@ if (email === "" || password === "") {
 
 
 // Backend ideiglenes elérési útvonala
-const apiUrl = "https://localhost:7231/stamp/Users/login";
+const apiUrl = "https://localhost:7231/stamp/Users/Login";
 
 // Bejelentkezési gomb letiltása
 submitButton.disabled = true;
 submitButton.textContent = "Bejelentkezés folyamatban...";
 
 try {
-
+    console.log("kérés küldes elott");
     // HTTP-kérés küldése a backendnek
     const response = await fetch(apiUrl, {
         method: "POST",
@@ -46,11 +50,29 @@ try {
         },
         body: jsonData
     });
-
+    console.log("kérés elkuldve");
+    const responseText = await response.text();
+    console.log("Szerver válasza:", responseText);
     // Szerver válaszának feldolgozása
+    
     if (response.ok) {
-        message.textContent = "Sikeres bejelentkezés!";
-        message.style.color = "green";
+
+    const data = JSON.parse(responseText);
+
+   console.log("Felhasználó neve:", data.usr_longname);
+
+    sessionStorage.setItem("userName", data.usr_longname);
+    sessionStorage.setItem("userRank", data.usr_rank);
+    
+    console.log("Tárolt név:", sessionStorage.getItem("userName"));
+
+
+    message.textContent = "Sikeres bejelentkezés!";
+    message.style.color = "green";
+
+    setTimeout(function () {
+        window.location.href = "./dashboard.html";
+    }, 2000);
 
     } else if (response.status === 401) {
         message.textContent = "Hibás e-mail-cím vagy jelszó!";
@@ -75,7 +97,6 @@ try {
 
     submitButton.disabled = false;
     submitButton.textContent = "Bejelentkezés";
-
 }
 
 });

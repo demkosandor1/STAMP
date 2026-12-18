@@ -1,0 +1,140 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f1f5f9;
+    color: #1e293b;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Fejléc */
+
+header {
+    background-color: #1e293b;
+    color: white;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 22px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+}
+
+header a:hover {
+    text-decoration: underline;
+}
+
+/* Tartalmi rész */
+
+.clients-container {
+    width: 90%;
+    max-width: 1000px;
+    margin: 30px auto;
+    flex: 1;
+}
+
+/* Keresőmező */
+
+.search-container {
+    margin-bottom: 20px;
+}
+
+.search-container input {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+}
+
+.search-container input:focus {
+    outline: 2px solid #2563eb;
+}
+
+/* Táblázat */
+
+.table-container {
+    background-color: white;
+    border-radius: 12px;
+    overflow-x: auto;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background-color: #e2e8f0;
+}
+
+th:last-child,
+td:last-child {
+    text-align: center;
+}
+
+tbody tr:hover {
+    background-color: #eff6ff;
+}
+
+/* Rádiógombok */
+
+input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+/* Módosítás gomb */
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+#editButton {
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+#editButton:hover {
+    background-color: #1d4ed8;
+}
+
+/* Lábléc */
+
+footer {
+    text-align: center;
+    padding: 15px;
+}

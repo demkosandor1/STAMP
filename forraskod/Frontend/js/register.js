@@ -52,11 +52,11 @@ form.addEventListener("submit", async function(event) {
 
     // javascript-objektum létrehozása
     const registrationData = {
-        user_name: username,
-        user_email: email,
-        user_plainpwd: password,
-        user_longname: fullname,
-        user_phone: phone
+        usr_name: username,
+        usr_email: email,
+        usr_plainpwd: password,
+        usr_longname: fullname,
+        usr_phone: phone
     };
 
     // JSON-formátumba alakítás
@@ -83,8 +83,12 @@ form.addEventListener("submit", async function(event) {
     });
 
         if (response.ok) {
-        message.textContent = "Sikeres regisztráció!";
-        message.style.color = "green";
+    message.textContent = "Sikeres regisztráció!";
+    message.style.color = "green";
+
+    setTimeout(function() {
+        window.location.href = "./loginpage.html";
+    }, 2000);
 
     } else if (response.status === 400) {
         message.textContent = "Hibás regisztrációs adatok!";
