@@ -1,10 +1,5 @@
-const clients = [
-    { cli_id: 1, cli_name: "Kiss Péter" },
-    { cli_id: 2, cli_name: "Nagy Anna" },
-    { cli_id: 3, cli_name: "Kovács Gábor" },
-    { cli_id: 4, cli_name: "Tóth István" },
-    { cli_id: 5, cli_name: "Szabó Zoltán" }
-];
+// Üres tömb létrehozása a táblázathoz
+let clients = [];
 
 const clientsTable = document.getElementById("clientsTable");
 
@@ -32,7 +27,6 @@ function loadClients() {
     });
 }
 
-loadClients();
 
 //Edit button
 
@@ -81,3 +75,30 @@ searchInput.addEventListener("input", function () {
     });
 
 });
+
+const apiUrl = "https://localhost:7231/stamp/Clients";
+
+async function getClients() {
+
+    try {
+
+        const response = await fetch(apiUrl, {
+            method: "GET"
+        });
+
+        console.log("HTTP státuszkód:", response.status);
+
+        if (response.ok) {
+
+    clients = await response.json();
+
+    loadClients();
+
+}
+
+    } catch (error) {
+        console.error("Kapcsolódási hiba:", error);
+    }
+}
+
+getClients();

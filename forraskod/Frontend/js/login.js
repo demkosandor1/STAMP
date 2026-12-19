@@ -1,5 +1,3 @@
-document.getElementById("username").value = "1234";
-document.getElementById("password").value = "1234";
 
 // HTML-elemek kiválasztása
 const form = document.getElementById("loginForm");

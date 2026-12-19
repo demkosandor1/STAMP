@@ -1,12 +1,3 @@
-// IDEIGLENES TESZTADATOK – TESZTELÉS UTÁN TÖRLENDŐ
-
-document.getElementById("username").value = "TesztUser";
-document.getElementById("email").value = "teszt@example.com";
-document.getElementById("password").value = "Teszt1234";
-document.getElementById("confirmPassword").value = "Teszt1234";
-document.getElementById("fullname").value = "Teszt Elek";
-document.getElementById("phone").value = "+36301234567";
-
 
 // HTML-elemek kiválasztása
 const form = document.getElementById("registerForm");
