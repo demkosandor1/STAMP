@@ -1,0 +1,169 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f1f5f9;
+    color: #1e293b;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Fejléc */
+
+header {
+    background-color: #1e293b;
+    color: white;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 22px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+}
+
+header a:hover {
+    text-decoration: underline;
+}
+
+/* Tartalmi rész */
+
+.edit-container {
+    width: 90%;
+    max-width: 700px;
+    margin: 30px auto;
+    flex: 1;
+}
+
+/* Szerkesztőfelület */
+
+#editForm, #newClientForm {
+    background-color: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    font-weight: bold;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+}
+
+.input-group input:focus {
+    outline: 2px solid #2563eb;
+}
+
+/* Gombok */
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 25px;
+    flex-wrap: wrap;
+}
+
+.actions button,
+#cancelButton {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    color: white;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+}
+
+#saveButton {
+    background-color: #2563eb;
+}
+
+#saveButton:hover:not(:disabled) {
+    background-color: #1d4ed8;
+}
+
+#cancelButton {
+    background-color: #475569;
+}
+
+#cancelButton:hover {
+    background-color: #334155;
+}
+
+#deleteButton {
+    background-color: #dc2626;
+    margin-right: auto;
+}
+
+#deleteButton:hover:not(:disabled) {
+    background-color: #b91c1c;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Lábléc */
+
+footer {
+    text-align: center;
+    padding: 15px;
+}
+
+/* Reszponzivitás */
+
+@media (max-width: 600px) {
+    header {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .edit-container {
+        width: 95%;
+        margin: 20px auto;
+    }
+
+    #editForm, #newClientForm {
+        padding: 15px;
+    }
+
+    .actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #deleteButton {
+        margin-right: 0;
+    }
+}

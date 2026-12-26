@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STAMP - Jogosultságok</title>
+    <link rel="stylesheet" href="./css/table.css">
+
+    <script src="./js/stampUtils.js" defer></script>
+    <script src="./js/permissions.js" defer></script>
+</head>
+<body>
+
+    <header>
+        <h1>STAMP - Barcika Autoszerviz Kft.</h1>
+        <a href="./dashboard.html">Vissza a dashboardra</a>
+    </header>
+
+    <main class="permissions-container">
+
+        <h2>Jogosultságok kezelése</h2>
+
+        <div class="search-container">
+            <input type="search" id="searchInput"
+                   placeholder="Keresés név, felhasználónév vagy ID alapján..."
+                   aria-label="Felhasználó keresése">
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Azonosító</th>
+                        <th>Teljes név</th>
+                        <th>Felhasználónév</th>
+                        <th>Jogosultság</th>
+                        <th>Kijelölés</th>
+                    </tr>
+                </thead>
+
+                <tbody id="usersTable">
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="actions">
+            <button type="button" id="editButton" hidden>
+                Jogosultság módosítása
+            </button>
+        </div>
+
+<section id="rankPanel">
+
+    <h2>Jogosultság módosítása</h2>
+
+    <p id="selectedUserName"></p>
+
+    <div id="rankForm">
+
+        <label for="rankSelect">Jogosultsági szint:</label>
+
+        <select id="rankSelect" required>
+            <option value="-1">Letiltott</option>
+            <option value="0">Vendég</option>
+            <option value="1">Olvasó</option>
+            <option value="2">Rögzítő</option>
+            <option value="4">Szerkesztő</option>
+            <option value="8">Törlő</option>
+            <option value="16">Vezető</option>
+            <option value="32">Adminisztrátor</option>
+        </select>
+
+        <button type="button" id="rankSaveButton">Mentés</button>
+        <button type="button" id="rankCancelButton">Mégse</button>
+
+    </div>
+
+</section>
+
+        <p id="message" aria-live="polite"></p>
+
+    </main>
+
+    <footer>
+        <p>STAMP</p>
+    </footer>
+
+</body>
+</html>

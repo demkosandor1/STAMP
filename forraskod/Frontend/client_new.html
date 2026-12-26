@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STAMP - Új ügyfél</title>
+    <link rel="stylesheet" href="./css/client_edit.css">
+
+    <script src="./js/stampUtils.js" defer></script>
+    <script src="./js/client_new.js" defer></script>
+</head>
+<body>
+
+    <header>
+        <h1>STAMP - Barcika Autoszerviz Kft.</h1>
+        <a href="./clients.html">Vissza az ügyfelekhez</a>
+    </header>
+
+    <main class="edit-container">
+
+        <h2>Új ügyfél rögzítése</h2>
+
+        <form id="newClientForm">
+
+            <div class="input-group">
+                <label for="clientName">Ügyfél neve</label>
+                <input type="text" id="clientName" required>
+            </div>
+
+            <div id="clientFields"></div>
+
+            <p id="message" aria-live="polite"></p>
+
+            <div class="actions">
+                <a href="./clients.html" id="cancelButton">Mégse</a>
+                <button type="submit" id="saveButton" disabled>Rögzítés</button>
+            </div>
+
+        </form>
+
+    </main>
+
+    <footer>
+        <p>STAMP</p>
+    </footer>
+
+</body>
+</html>

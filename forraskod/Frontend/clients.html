@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STAMP - Ügyfelek</title>
+    <link rel="stylesheet" href="./css/table.css">
+
+    <script src="./js/stampUtils.js" defer></script>
+    <script src="./js/clients.js" defer></script>
+</head>
+<body>
+
+    <header>
+        <h1>STAMP - Barcika Autoszerviz Kft.</h1>
+        <a href="./dashboard.html">Vissza a dashboardra</a>
+    </header>
+
+    <main class="clients-container">
+
+        <h2>Ügyfelek</h2>
+        
+        <div class="search-container">
+            <input type="search" id="searchInput"
+           placeholder="Keresés név vagy azonosító alapján..."
+           aria-label="Ügyfél keresése">
+
+            <a href="./client_new.html" id="newClientButton">
+            + Új ügyfél
+            </a>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Azonosító</th>
+                        <th>Ügyfél neve</th>
+                        <th>Kijelölés</th>
+                    </tr>
+                </thead>
+
+                <tbody id="clientsTable">
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="actions">
+            <button type="button" id="editButton" hidden>
+                Módosítás
+            </button>
+        </div>
+
+        <section id="editPanel" hidden>
+
+            <h2>Ügyfél adatainak módosítása</h2>
+
+            <form id="editForm">
+
+                <div class="input-group">
+                    <label for="clientName">Ügyfél neve</label>
+                    <input type="text" id="clientName" required>
+                </div>
+
+                <div class="actions">
+                    <button type="submit">Mentés</button>
+                    <button type="button" id="cancelButton">Mégse</button>
+                    <button type="button" id="deleteButton">Törlés</button>
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>STAMP</p>
+    </footer>
+
+</body>
+</html>

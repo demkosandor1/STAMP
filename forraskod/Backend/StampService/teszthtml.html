@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bejelentkezés és Adatbázis Kezelő</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; padding-top: 50px; }
+        .card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 350px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button { width: 100%; padding: 10px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #0056b3; }
+        button.danger { background-color: #dc3545; margin-top: 10px; }
+        button.danger:hover { background-color: #a71d2a; }
+        .error { color: #dc3545; margin-top: 10px; font-size: 14px; }
+        .success { color: #28a745; margin-top: 10px; font-size: 14px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. BEJELENTKEZŐ PANEL -->
+    <div id="loginPanel" class="card">
+        <h2>Bejelentkezés</h2>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="usrName">Felhasználónév</label>
+                <input type="text" id="usrName" required placeholder="pl. admin_bela">
+            </div>
+            <div class="form-group">
+                <label for="usrPwd">Jelszó</label>
+                <input type="password" id="usrPwd" required placeholder="••••••••">
+            </div>
+            <button type="submit">Belépés</button>
+            <div id="loginMessage" class="error"></div>
+        </form>
+    </div>
+
+    <!-- 2. VEZÉRLŐPULT (Belépés után jelenik meg) -->
+    <div id="dashboardPanel" class="card hidden">
+        <h2>Üdv, <span id="displayUserName"></span>!</h2>
+        <p>Jogosultsági szint (usr_rank): <strong id="displayUserRank"></strong></p>
+
+        <hr>
+        <h3>Új felhasználó felvétele</h3>
+        <p style="font-size: 12px; color: #666;">(Csak MinRank >= 16 esetén működik)</p>
+        
+        <form id="createUserForm">
+            <div class="form-group">
+                <label for="newUsrName">Új felhasználónév</label>
+                <input type="text" id="newUsrName" required>
+            </div>
+            <div class="form-group">
+                <label for="newUsrPwd">Jelszó</label>
+                <input type="password" id="newUsrPwd" required>
+            </div>
+            <div class="form-group">
+                <label for="newUsrRank">Rang (usr_rank)</label>
+                <input type="number" id="newUsrRank" value="1" required>
+            </div>
+            <button type="submit">Felhasználó mentése</button>
+            <div id="actionMessage"></div>
+        </form>
+
+        <button id="logoutBtn" class="danger">Kijelentkezés</button>
+    </div>
+
+    <script>
+        // Írd át arra a portra, amin a C# API-d fut!
+        const API_URL = "https://localhost:7231/stamp/SqlMain/execute";
+
+        // Általános API hívó függvény
+        async function executeQuery(queryKey, parameters = []) {
+            const token = localStorage.getItem("jwt_token");
+            const headers = { "Content-Type": "application/json" };
+
+            if (token) {
+                headers["Authorization"] = `Bearer ${token}`;
+            }
+
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: headers,
+                body: JSON.stringify({ queryKey, parameters })
+            });
+
+            // Ha a válasz nem JSON (pl. üres 401-es hiba), kezeljük le
+            const text = await response.text();
+            const data = text ? JSON.parse(text) : {};
+
+            if (!response.ok) {
+                throw new Error(data.error || `Hiba történt (Státusz: ${response.status})`);
+            }
+
+            return data;
+        }
+
+        // Oldal betöltésekor ellenőrizzük, be van-e már lépve
+        function checkAuthState() {
+            const token = localStorage.getItem("jwt_token");
+            const userJson = localStorage.getItem("current_user");
+
+            if (token && userJson) {
+                const user = JSON.parse(userJson);
+                document.getElementById("displayUserName").textContent = user.usr_name;
+                document.getElementById("displayUserRank").textContent = user.usr_rank;
+                
+                document.getElementById("loginPanel").classList.add("hidden");
+                document.getElementById("dashboardPanel").classList.remove("hidden");
+            } else {
+                document.getElementById("loginPanel").classList.remove("hidden");
+                document.getElementById("dashboardPanel").classList.add("hidden");
+            }
+        }
+
+        // 1. Bejelentkezés űrlap eseménykezelője
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            e.preventDefault(); // Megakadályozza az oldal újratöltését
+            const msgDiv = document.getElementById("loginMessage");
+            msgDiv.textContent = "Bejelentkezés folyamatban...";
+
+            const usrName = document.getElementById("usrName").value;
+            const usrPwd = document.getElementById("usrPwd").value;
+
+            try {
+                const result = await executeQuery("USER_LOGIN", [
+                    { name: "@UsrName", value: usrName },
+                    { name: "@UsrPwd", value: usrPwd }
+                ]);
+
+                localStorage.setItem("jwt_token", result.token);
+                localStorage.setItem("current_user", JSON.stringify(result.user));
+                
+                msgDiv.textContent = "";
+                document.getElementById("loginForm").reset();
+                checkAuthState();
+            } catch (err) {
+                msgDiv.textContent = err.message;
+            }
+        });
+
+        // 2. Új felhasználó létrehozása (Védett művelet tesztelése)
+        document.getElementById("createUserForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const msgDiv = document.getElementById("actionMessage");
+            msgDiv.className = "";
+            msgDiv.textContent = "Mentés...";
+
+            const newName = document.getElementById("newUsrName").value;
+            const newPwd = document.getElementById("newUsrPwd").value;
+            const newRank = parseInt(document.getElementById("newUsrRank").value, 10);
+
+            try {
+                
+               //   const result = await executeQuery(USER_GET_OWN_PROFILE", 
+		const result = await executeQuery("USER_INSERT", 
+		  [
+                    { name: "@UsrName", value: newName },
+                    { name: "@UsrPwd", value: newPwd },
+                    { name: "@UsrRank", value: newRank }
+                  ]);
+
+                msgDiv.className = "success";
+                msgDiv.textContent = `Sikeres mentés! Új ID: ${result.lastInsertId}`;
+                document.getElementById("createUserForm").reset();
+            } catch (err) {
+                // Ha a user_rank < 10, itt jelenik meg a "Nincs megfelelő jogosultságod..." hibaüzenet
+                msgDiv.className = "error";
+                msgDiv.textContent = err.message;
+            }
+        });
+
+        // 3. Kijelentkezés
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+            localStorage.removeItem("jwt_token");
+            localStorage.removeItem("current_user");
+            document.getElementById("actionMessage").textContent = "";
+            checkAuthState();
+        });
+
+        // Indításkor lefuttatjuk
+        checkAuthState();
+    </script>
+</body>
+</html>

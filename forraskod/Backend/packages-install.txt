@@ -1,0 +1,12 @@
+   remove   dotnet add package Microsoft.AspNetCore.OpenApi
+
+dotnet add package  Pomelo.EntityFrameworkCore.MySql
+dotnet add package MySqlConnector --version 3.0
+
+otnet add package Microsoft.EntityFrameworkCore.Design --version 9.00
+dotnet ef dbcontext scaffold "Server=localhost;Database=stamp;User=root;Password=x;"  Pomelo.EntityFrameworkCore.MySql -o Models -c MyDbContext --use-database-names
+// regexp Find: ^\s*///.*\r?\n 
+
+
+
+dotnet ef dbcontext scaffold "Server=localhost;Database=stampe;User=root;Password=x;"  Pomelo.EntityFrameworkCore.MySql -o Models -c MyDbContext

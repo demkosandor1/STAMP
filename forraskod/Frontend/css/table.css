@@ -1,0 +1,321 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f1f5f9;
+    color: #1e293b;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Fejléc */
+
+header {
+    background-color: #1e293b;
+    color: white;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 22px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+}
+
+header a:hover {
+    text-decoration: underline;
+}
+
+/* Tartalmi rész */
+
+.clients-container,
+.permissions-container,
+.workers-container {
+    width: 90%;
+    max-width: 1000px;
+    margin: 30px auto;
+    flex: 1;
+}
+
+/* Keresőmező */
+
+.search-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+#newClientButton,
+#newWorkerButton {
+    background-color: #2563eb;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 15px;
+}
+
+#newClientButton:hover,
+#newWorkerButton:hover {
+    background-color: #1d4ed8;
+}
+
+.search-container input {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+}
+
+.search-container input:focus {
+    outline: 2px solid #2563eb;
+}
+
+/* Táblázat */
+
+.table-container {
+    background-color: white;
+    border-radius: 12px;
+    overflow-x: auto;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background-color: #e2e8f0;
+}
+
+th:last-child,
+td:last-child {
+    text-align: center;
+}
+
+tbody tr:hover {
+    background-color: #eff6ff;
+}
+
+/* Rádiógombok */
+
+input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+/* Módosítás gomb */
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+#editButton {
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+#editButton:hover {
+    background-color: #1d4ed8;
+}
+
+/*Jogosultság választó permissions.html*/
+#rankPanel,
+#workerPanel {
+    background-color: white;
+    padding: 25px;
+    margin-top: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+#rankForm {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+#rankSelect {
+    padding: 12px;
+    font-size: 15px;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+}
+
+#rankSaveButton,
+#rankCancelButton {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    color: white;
+    cursor: pointer;
+}
+
+#rankSaveButton {
+    background-color: #2563eb;
+}
+
+#rankCancelButton {
+    background-color: #475569;
+}
+
+#workerForm .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+#workerForm label {
+    font-weight: bold;
+}
+
+#workerForm input,
+#workerForm textarea {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+}
+
+#workerForm input:focus,
+#workerForm textarea:focus {
+    outline: 2px solid #2563eb;
+}
+
+#workerForm textarea {
+    resize: vertical;
+}
+
+#workerForm button {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    color: white;
+    cursor: pointer;
+}
+
+#workerSaveButton {
+    background-color: #2563eb;
+}
+
+#workerSaveButton:hover {
+    background-color: #1d4ed8;
+}
+
+#workerCancelButton {
+    background-color: #475569;
+}
+
+#workerCancelButton:hover {
+    background-color: #334155;
+}
+
+#workerDeleteButton {
+    background-color: #dc2626;
+    margin-right: auto;
+}
+
+#workerDeleteButton:hover {
+    background-color: #b91c1c;
+}
+
+#workerPanel {
+    padding: 15px;
+}
+
+#workerForm .actions button {
+    flex: 1;
+}
+
+#workerDeleteButton {
+    margin-right: 0;
+}
+
+/* Lábléc */
+
+footer {
+    text-align: center;
+    padding: 15px;
+}
+
+/* Reszponzivitás */
+
+@media (max-width: 600px) {
+
+    header {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .clients-container,
+    .permissions-container {
+        width: 95%;
+        margin: 20px auto;
+    }
+
+    th, td {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .search-container {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-container input {
+        max-width: 100%;
+    }
+
+    #newClientButton {
+        text-align: center;
+    }
+
+    #editButton {
+        flex: 1;
+    }
+
+}

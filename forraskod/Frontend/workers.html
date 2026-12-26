@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STAMP - Munkatársak</title>
+    <link rel="stylesheet" href="./css/table.css">
+    <script src="./js/stampUtils.js" defer></script>
+    <script src="./js/workers.js" defer></script>
+</head>
+<body>
+
+    <header>
+        <h1>STAMP - Barcika Autoszerviz Kft.</h1>
+        <a href="./dashboard.html">Vissza a dashboardra</a>
+    </header>
+
+    <main class="workers-container">
+
+        <h2>Munkatársak</h2>
+
+        <div class="search-container">
+
+            <input type="search" id="searchInput"
+                   placeholder="Keresés név vagy azonosító alapján..."
+                   aria-label="Munkatárs keresése">
+
+            <button type="button" id="newWorkerButton">
+                + Új munkatárs
+            </button>
+
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Azonosító</th>
+                        <th>Munkatárs neve</th>
+                        <th>Munkakör</th>
+                        <th>Kijelölés</th>
+                    </tr>
+                </thead>
+
+                <tbody id="workersTable"></tbody>
+
+            </table>
+        </div>
+
+        <div class="actions">
+            <button type="button" id="editButton" hidden>
+                Módosítás
+            </button>
+        </div>
+
+        <section id="workerPanel" hidden>
+
+            <h2 id="workerPanelTitle"></h2>
+
+            <form id="workerForm">
+
+                <div class="input-group">
+                    <label for="workerName">Munkatárs neve</label>
+                    <input type="text" id="workerName" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="workerJobTitle">Munkakör</label>
+                    <input type="text" id="workerJobTitle">
+                </div>
+
+                <div class="input-group">
+                    <label for="workerComment">Megjegyzés</label>
+                    <textarea id="workerComment" rows="3"></textarea>
+                </div>
+
+                <div class="actions">
+
+                    <button type="button" id="workerDeleteButton" hidden>
+                        Törlés
+                    </button>
+
+                    <button type="button" id="workerCancelButton">
+                        Mégse
+                    </button>
+
+                    <button type="submit" id="workerSaveButton">
+                        Mentés
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <p id="message" aria-live="polite"></p>
+
+    </main>
+
+    <footer>
+        <p>STAMP</p>
+    </footer>
+
+</body>
+</html>
