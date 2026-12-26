@@ -5,18 +5,18 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": false,
-      "applicationUrl": "http://localhost:5200",
+      "applicationUrl": "http://localhost:5200","http"://0.0.0"
       "environmentVariables": {
-      "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development"
       }
     },
     "https": {
       "commandName": "Project",
       "dotnetRunMessages": true,
-        "launchBrowser": false,
-      "applicationUrl": "https://localhost:7296/swagger",
-        //;http://localhost:5200/swagger",
-        "environmentVariables": {
+      "launchBrowser": false,
+      "applicationUrl": "https://localhost:7296/swagger","https"://0.0.0"
+      //;http://localhost:5200/swagger",
+      "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
     }

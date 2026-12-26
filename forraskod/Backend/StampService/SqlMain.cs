@@ -25,11 +25,7 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
 
   private static readonly JsonSerializerOptions jsonOptions = new() { WriteIndented = true };
 
-  //private readonly string connectionString;
-  //private readonly IConfiguration configuration;
 
-
-  // [HttpPost]
 
   [HttpPost]  // ez URL  URL = localhost:7231/stamp 
               //  [HttpPost("users")]  // ez az elérési út vége lolhot:7231/stamp + users
@@ -37,13 +33,14 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
   public async Task<IActionResult> Execute([FromBody] NamedQueryRequest request)
   {
       ///var jsonOptions = new JsonSerializerOptions { WriteIndented = true };
+    Console.WriteLine("Ez kell ide mert a következő soron kiakadt");
     Console.Clear();
     
     string incomingJson = JsonSerializer.Serialize(request, jsonOptions);
   
     Console.ForegroundColor = ConsoleColor.Cyan;
-    Cw($"--- [BEJÖVŐ KÉRÉS ({DateTime.Now:HH:mm:ss})] ---");
-    Cw(incomingJson);
+    Console.WriteLine($"--- [BEJÖVŐ KÉRÉS ({DateTime.Now:HH:mm:ss})] ---");
+    Console.WriteLine(incomingJson);
     Console.ResetColor();
 
     if (string.IsNullOrWhiteSpace(request.QueryKey))
@@ -53,7 +50,7 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
     QueryDefinition? queryDef = SqlUtils.GetQueryByKey(request.QueryKey);
     if (queryDef == null)
     {
-      Cw($"Ismeretlen lekérdezés: {request.QueryKey}");
+      Console.WriteLine($"Ismeretlen lekérdezés: {request.QueryKey}");
       return NotFound(new { error = $"Ismeretlen lekérdezés azonosító: {request.QueryKey}", emtpy = (object?)null });
     }
 
@@ -77,7 +74,7 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
 
       if (currentUserRank < requiredRank)
       {
-        Cw($"Rank hiba: elvárt={requiredRank}, jelenlegi={currentUserRank}");
+        Console.WriteLine($"Rank hiba: elvárt={requiredRank}, jelenlegi={currentUserRank}");
         return StatusCode(403, new
         {
           error = "Nincs megfelelő jogosultsága a művelethez.",
@@ -92,25 +89,25 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
       await using var connection = new MySqlConnection(connectionString);
       var SqlParams = new DynamicParameters();
 
-      Cw("100- kapott paraméterek hozzáadása");
+      Console.WriteLine("100- kapott paraméterek hozzáadása");
       if (request.Parameters != null)
       {
         foreach (var param in request.Parameters)
         {
           // !!!! itt avatkozhatok be ha valamit akararo módosítnia a kapott adatokon
           SqlParams.Add(param.Name, ConvertJsonValue(param.Value));
-          Cw($"param.Name {param.Name}:{param.Value}");
+          Console.WriteLine($"param.Name {param.Name}:{param.Value}");
         }
       }
-      Cw($"-100 parameters hozadas kesz");
+      Console.WriteLine($"-100 parameters hozadas kesz");
       // Paraméterek beszúrása a JWT toknből,
       // ha van token. Ha nincs akor userrank 0
       InjectTokenParameters(SqlParams, currentUserRank);
 
       if (Imatch(request.QueryKey, "USER_LOGIN"))
       {
-        Cw($"128 OK {request.QueryKey} ");
-        Cw($"122 OK {queryDef.Sql} ");
+        Console.WriteLine($"128 OK {request.QueryKey} ");
+        Console.WriteLine($"122 OK {queryDef.Sql} ");
         var userRow = await connection.QueryFirstOrDefaultAsync(queryDef.Sql, SqlParams);
         if (userRow == null)
         {
@@ -125,7 +122,7 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
         int usr_expire = Convert.ToInt32(dict["usr_expire"]);
         int usr_shop_id = Program.SHOP_ID ?? 1; //ennek majd ereteket adni kulso parameterbol
             string token = GenerateJwtToken(usr_id, usr_name, usr_longname, usr_rank, usr_expire,usr_shop_id);
-        Cw($"Sikeres belépés: {usr_name} (Rank: {usr_rank})");
+        Console.WriteLine($"Sikeres belépés: {usr_name} (Rank: {usr_rank})");
         return Ok(new
         {
           token,
@@ -171,7 +168,7 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
 
     catch (Exception ex)
     {
-      Cw($"500 hiba: {ex.Message}");
+      Console.WriteLine($"500 hiba: {ex.Message}");
       return StatusCode(500, new { error = ex.Message });
     }
   }

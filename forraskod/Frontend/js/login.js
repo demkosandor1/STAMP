@@ -28,21 +28,19 @@ form.addEventListener("submit", async function (event) {
             { name: "@usr_plainpwd", value: password }
         ]
     };
-
-    const jsonData = JSON.stringify(loginData);
-    // Backend elérési útvonala (automatikus localhost vagy IP)
-    const apiUrl = `${Stamp.getBaseUrl()}/Users`;
-
-    // Bejelentkezési gomb letiltása
-    submitButton.disabled = true;
+    // mar nem kell   const jsonData = JSON.stringify(loginData);
+    const apiUrl = `${Stamp.getBaseUrl()}/Users`; // Backend elérési útvonala (automatikus localhost vagy IP)
+   
+    submitButton.disabled = true;   // Bejelentkezési gomb letiltása
     submitButton.textContent = "Bejelentkezés folyamatban...";
 
     try {
         // HTTP-kérés küldése a backendnek
-        const response = await fetch(apiUrl, {
+      console.log("apiUrl {apiUrl}");
+      const response = await fetch(apiUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: jsonData
+            body: JSON.stringify(loginData)
         });
         const responseText = await response.text();
         // Szerver válaszának feldolgozása

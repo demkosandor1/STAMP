@@ -60,7 +60,39 @@ function loadFields() {
 // Ügyféladatok lekérése
 
 const apiUrl = "https://localhost:7231/stamp/Clients/" + clientId;
+//------------------------------------
+async function getClients() {
+    const apiUrl = `${Stamp.getBaseUrl()}/Users`; //mindegyiknél ugyanaz
+    const requestData = {
+        queryKey: "CLIENT_LIST",
+        parameters: [
+            { name: "@token_usr_id", value: Number(userId) }
+        ]
+    };
 
+    try {
+        const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: Stamp.getHeaders(),
+            body: JSON.stringify(requestData)
+        });
+
+        const responseText = await response.text();
+        console.log("responseText:", responseText);
+
+        if (response.ok) {
+            clients = JSON.parse(responseText); // Javítva: clients és responseText
+            loadClients();
+        } else {
+            console.error("Szerver hiba:", response.status, responseText);
+        }
+
+    } catch (error) {
+        console.error("Kapcsolódási hiba:", error.message || error);
+    }
+}
+
+//-------------------------------------
 async function getClient() {
 
     if (!clientId) {

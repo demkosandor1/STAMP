@@ -42,12 +42,20 @@ public class Program
       Console.WriteLine($" SALT = {SALT}");
       builder.Services.AddCors(options =>
       {
-        options.AddPolicy("AllowFrontend", policy =>
+        options.AddPolicy("AllowLocalAndDev", policy =>
         {
-          policy
-        .AllowAnyOrigin() //igy nem dob hibat
-        .AllowAnyHeader()
-        .AllowAnyMethod();
+          policy.SetIsOriginAllowed(origin =>
+          {
+            if (origin == "null") return true; // <-- EZ KELL A FILE:/// MEGNYITÁSHOZ
+            if (string.IsNullOrWhiteSpace(origin)) return false;
+            var host = new Uri(origin).Host;
+            return host == "localhost"
+                || host == "127.0.0.1"
+                || host.StartsWith("192.168.");
+          })
+          .AllowAnyHeader()
+          .AllowAnyMethod()
+          .AllowCredentials();
         });
       });
       builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -85,8 +93,9 @@ public class Program
  
       Console.WriteLine($"hello from program.cs SHOP_ID={SHOP_ID}");
       app.UseExceptionHandler();
-      app.UseHttpsRedirection();
-      app.UseCors("AllowFrontend");
+      // app.UseHttpsRedirection(); 
+      
+      app.UseCors("AllowLocalAndDev"); //app.UseCors("AllowFrontend");
       app.UseAuthentication();
       app.UseAuthorization();
       app.MapControllers();

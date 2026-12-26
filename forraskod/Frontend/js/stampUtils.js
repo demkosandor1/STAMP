@@ -9,12 +9,8 @@ window.Stamp = (function () {
 
     // Backend alap URL automatikus kiválasztása az aktuális megnyitási mód alapján
     function getBaseUrl() {
-        const host = window.location.hostname;
-        if (host === "192.168.1.83") {
-            return "https://192.168.1";
-        }
-        // localhost vagy file:// (üres host) esetén
-        return "https://localhost:7231/stamp";
+        const host = window.location.hostname || "localhost";
+        return `http://${host}:5108/stamp`;
     }
 
     function parseJwt(token) {

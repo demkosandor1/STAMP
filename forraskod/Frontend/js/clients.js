@@ -8,7 +8,6 @@ const clientsTable = document.getElementById("clientsTable");
 
 function loadClients() {
     clientsTable.innerHTML = "";
-
     clients.forEach(function (client) {
         const row = document.createElement("tr");
 
