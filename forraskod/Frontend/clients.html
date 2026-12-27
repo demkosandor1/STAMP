@@ -25,9 +25,9 @@
            placeholder="Keresés név vagy azonosító alapján..."
            aria-label="Ügyfél keresése">
 
-            <a href="./client_new.html" id="newClientButton">
+            <button type="button" id="newClientButton">
             + Új ügyfél
-            </a>
+            </button>
         </div>
 
         <div class="table-container">
@@ -54,24 +54,25 @@
 
         <section id="editPanel" hidden>
 
-            <h2>Ügyfél adatainak módosítása</h2>
+            <h2 id="editPanelTitle"></h2>
 
-            <form id="editForm">
+             <form id="editForm">
 
                 <div class="input-group">
-                    <label for="clientName">Ügyfél neve</label>
+                    <label for="clientName">Új név</label>
                     <input type="text" id="clientName" required>
                 </div>
 
                 <div class="actions">
-                    <button type="submit">Mentés</button>
+                    <button type="submit" id="nameSaveButton">Mentés</button>
                     <button type="button" id="cancelButton">Mégse</button>
-                    <button type="button" id="deleteButton">Törlés</button>
                 </div>
 
             </form>
 
         </section>
+
+        <p id="message" aria-live="polite"></p>
 
     </main>
 

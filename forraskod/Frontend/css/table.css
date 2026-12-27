@@ -221,6 +221,7 @@ input[type="radio"] {
     background-color: #475569;
 }
 
+    /*Worker.html*/
 #workerForm .input-group {
     display: flex;
     flex-direction: column;
@@ -295,6 +296,64 @@ input[type="radio"] {
 
 #workerDeleteButton {
     margin-right: 0;
+}
+
+/* clients.html gomb + módosító panel*/
+
+#newClientButton {
+    border: none;
+    cursor: pointer;
+}
+
+#editPanel {
+    background-color: white;
+    padding: 25px;
+    margin-top: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+#editForm .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#clientName {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+}
+
+.renameButton,
+#nameSaveButton,
+#cancelButton {
+    color: white;
+    background-color: #2563eb;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 15px;
+    cursor: pointer;
+}
+
+.renameButton {
+    margin-left: 8px;
+    font-size: 13px;
+}
+
+.renameButton:hover,
+#nameSaveButton:hover {
+    background-color: #1d4ed8;
+}
+
+#cancelButton {
+    background-color: #475569;
+}
+
+#cancelButton:hover {
+    background-color: #334155;
 }
 
 /* Lábléc */
