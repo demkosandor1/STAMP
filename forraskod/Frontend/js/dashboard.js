@@ -49,3 +49,38 @@ if (welcomeUser) {
 if (userRole && userRank !== null) {
     userRole.textContent = rankNames[userRank] || `Szint: ${userRank}`;
 }
+
+// Rank általi csempe láthatóság
+
+const rankTiles = {
+    1:  ["eventsTile"],
+
+    2:  ["eventsTile", "servicesTile",
+        "productsTile", "workersTile"],
+
+    4:  ["eventsTile", "servicesTile",
+        "productsTile", "workersTile"],
+
+    8:  ["eventsTile", "servicesTile",
+        "productsTile", "workersTile"],
+
+    16: ["eventsTile", "servicesTile",
+         "productsTile", "workersTile",
+         "permissionsTile", "statisticsTile",
+         "clientsTile", "settingsTile"],
+
+    32: ["eventsTile", "servicesTile",
+         "productsTile", "workersTile",
+         "permissionsTile", "statisticsTile",
+         "clientsTile", "settingsTile", "systemTile"]
+};
+
+const allowedTiles = rankTiles[userRank] || [];
+
+document.querySelectorAll(".tile").forEach(function (tile) {
+
+    if (!allowedTiles.includes(tile.id)) {
+        tile.remove();
+    }
+
+});
