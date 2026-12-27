@@ -65,7 +65,8 @@ body {
 
 /* Kijelentkezés gomb */
 
-#logoutButton {
+#logoutButton,
+#testbutton {
     background-color: transparent;
     color: white;
     border: 1px solid white;
@@ -73,9 +74,12 @@ body {
     padding: 10px 15px;
     cursor: pointer;
     transition: 0.3s;
+    text-decoration: none;
+    font-size: 13px;
 }
 
-#logoutButton:hover {
+#logoutButton:hover,
+#testbutton:hover {
     background-color: white;
     color: #2563eb;
 }
