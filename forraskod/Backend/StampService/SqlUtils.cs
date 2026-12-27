@@ -38,9 +38,40 @@ public partial class SqlMain : ControllerBase
       //Console.Writeline(QuerKey + " ");
       return queryKey.ToUpperInvariant() switch
       {
+        "CLIENT_TAGS_SET" => new QueryDefinition
+        {
+          Sql =
+         "SELECT cli_id,IFNULL(lbl_label,'') AS `cimke`," +
+         "IFNULL(ctag_value,'') AS `ertek`,IFNULL(ctag_hidden, 0) AS `T`," +
+         "ctag_id FROM client_tag ct INNER JOIN clients ON cli_id = ctag_client_id " +
+         "INNER JOIN labels ON ctag_label_id = lbl_id " +
+         "WHERE (IFNULL(@cli_id, 0)=0 OR ctag_client_id=IFNULL(@cli_id,0)) " +
+         "AND IFNULL(ctag_hidden, 0) <= IFNULL(@ctag_hidden, 1)" +
+         "ORDER BY cli_name, lbl_listorder;"
+         ,
+          MinRank = 1
+        },
+
+        "CLIENT_TAGS_SELECT" => new QueryDefinition
+        {
+           Sql = 
+          "SELECT cli_id,IFNULL(lbl_label,'') AS `cimke`," +
+          "IFNULL(ctag_value,'') AS `ertek`,IFNULL(ctag_hidden, 0) AS `T`," +
+          "ctag_id FROM client_tag ct INNER JOIN clients ON cli_id = ctag_client_id " +
+          "INNER JOIN labels ON ctag_label_id = lbl_id "+
+          "WHERE (IFNULL(@cli_id, 0)=0 OR ctag_client_id=IFNULL(@cli_id,0)) "+
+          "AND IFNULL(ctag_hidden, 0) <= IFNULL(@ctag_hidden, 1)" +
+          "ORDER BY cli_name, lbl_listorder;"
+          ,
+          MinRank = 1
+        },
+
+
         "CLIENT_LIST" => new QueryDefinition
         {
-          Sql = "SELECT cli_id,cli_name,cli_hidden,cli_shop_id id FROM clients order by cli_name ASC",
+          Sql = "SELECT cli_id,cli_name,cli_hidden,cli_shop_id id FROM clients" +
+          " WHERE (IFNULL(@cli_id,0)=0 OR IFNULL(@cli_id,0)=cli_id)"+
+          " order by cli_name ASC",
           MinRank = 1
         },
         "USER_LOGIN" => new QueryDefinition

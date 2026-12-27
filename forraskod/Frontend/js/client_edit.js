@@ -2,6 +2,7 @@
 
 const params = new URLSearchParams(window.location.search);
 const clientId = params.get("id");
+const clientname = params.get("cli_name");
 
 document.getElementById("clientId").textContent = clientId;
 
@@ -59,12 +60,12 @@ function loadFields() {
 
 // Ügyféladatok lekérése
 
-const apiUrl = "https://localhost:7231/stamp/Clients/" + clientId;
+
 //------------------------------------
 async function getClients() {
     const apiUrl = `${Stamp.getBaseUrl()}/Users`; //mindegyiknél ugyanaz
     const requestData = {
-        queryKey: "CLIENT_LIST",
+        queryKey: "CLIENT_DETAILS",
         parameters: [
             { name: "@token_usr_id", value: Number(userId) }
         ]

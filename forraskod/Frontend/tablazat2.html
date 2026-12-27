@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ügyfél címkék kezelése</title>
+</head>
+<body>
+
+    <div>
+        <label for="cliIdInput">Ügyfél ID:</label>
+        <input type="number" id="cliIdInput" value="1" min="0" placeholder="Add meg az ID-t">
+        <button id="loadTagsBtn" type="button">Adatok betöltése</button>
+    </div>
+
+    <table id="tagsTable">
+        <thead>
+            <tr>
+                <th>Címke</th>
+                <th>Érték (szerkeszthető)</th>
+                <th>Rejtett (T)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Ide töltődnek be a sorok JS-ből -->
+        </tbody>
+    </table>
+
+    <button id="saveTagsBtn" type="button">Változások mentése</button>
+  
+  <script src="./js/stampUtils.js" defer></script> 
+  <script src="./js/client-tags.js" defer></script>
+</body>
+</html>

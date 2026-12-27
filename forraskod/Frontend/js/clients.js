@@ -3,34 +3,10 @@ const userId = Stamp.getTokenValue("userId");
 
 // Üres tömb létrehozása a táblázathoz
 let clients = [];
-
 const clientsTable = document.getElementById("clientsTable");
-
-function loadClients() {
-    clientsTable.innerHTML = "";
-    clients.forEach(function (client) {
-        const row = document.createElement("tr");
-
-        row.innerHTML = `
-            <td></td>
-            <td></td>
-            <td>
-                <input type="radio" name="selectedClient">
-            </td>
-        `;
-
-        row.cells[0].textContent = client.cli_id;
-        row.cells[1].textContent = client.cli_name;
-        row.querySelector("input").value = client.cli_id;
-        row.querySelector("input").setAttribute("aria-label", client.cli_name);
-
-        clientsTable.appendChild(row);
-    });
-}
 
 // Edit button
 const editButton = document.getElementById("editButton");
-
 clientsTable.addEventListener("change", function () {
     const selectedClient = document.querySelector(
         'input[name="selectedClient"]:checked'
@@ -70,7 +46,8 @@ async function getClients() {
     const requestData = {
         queryKey: "CLIENT_LIST",
         parameters: [
-            { name: "@token_usr_id", value: Number(userId) }
+            { name: "@token_usr_id", value: Number(userId) },
+            { name: "@cli_id"      , value: Number("0")    }
         ]
     };
 
@@ -97,14 +74,40 @@ async function getClients() {
 }
 
 getClients();
+function loadClients() {
+    clientsTable.innerHTML = "";
+    clients.forEach(function (client) {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td></td>
+            <td></td>
+            <td>
+                <input type="radio" name="selectedClient">
+            </td>
+        `;
+
+        row.cells[0].textContent = client.cli_id;
+        row.cells[1].textContent = client.cli_name;
+          
+        const radio = row.querySelector("input");
+        radio.value = client.cli_id;
+        radio.dataset.name = client.cli_name; // létrehozza a data-name="..." at
+
+        clientsTable.appendChild(row);
+    });
+}
 
 // Client id átadás edit html url-be
 editButton.addEventListener("click", function () {
     const selectedClient = document.querySelector(
         'input[name="selectedClient"]:checked'
     );
-
     if (selectedClient !== null) {
-        window.location.href = "./client_edit.html?id=" + selectedClient.value;
+        const clientId = selectedClient.value;
+        const clientName = selectedClient.dataset.name; // kiolvassa a data-name értékét
+
+        window.location.href = `./client_edit.html?id=${clientId}&name=${encodeURIComponent(clientName)}`;
     }
+   
 });

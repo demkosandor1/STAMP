@@ -59,7 +59,8 @@ form.addEventListener("submit", async function (event) {
             message.textContent = "Sikeres bejelentkezés!";
             message.style.color = "green";
             setTimeout(function () {
-                window.location.href = "./dashboard.html";
+               // window.location.href = "./dashboard.html";
+                window.location.href = "./tablazat2.html";
             }, 2000);
         // ---------- Hibakezelés ----------------------------------
         } else if (response.status === 401) {
