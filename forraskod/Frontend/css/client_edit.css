@@ -42,41 +42,9 @@ header a:hover {
 
 .edit-container {
     width: 90%;
-    max-width: 700px;
+    max-width: 900px;
     margin: 30px auto;
     flex: 1;
-}
-
-/* Szerkesztőfelület */
-
-#editForm, #newClientForm {
-    background-color: white;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-.input-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 20px;
-}
-
-.input-group label {
-    font-weight: bold;
-}
-
-.input-group input {
-    width: 100%;
-    padding: 12px;
-    font-size: 16px;
-    border: 1px solid #94a3b8;
-    border-radius: 8px;
-}
-
-.input-group input:focus {
-    outline: 2px solid #2563eb;
 }
 
 /* Gombok */
@@ -118,18 +86,60 @@ header a:hover {
     background-color: #334155;
 }
 
-#deleteButton {
-    background-color: #dc2626;
-    margin-right: auto;
-}
-
-#deleteButton:hover:not(:disabled) {
-    background-color: #b91c1c;
-}
-
 button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+#saveTagsBtn {
+    background-color: #2563eb;
+}
+
+#saveTagsBtn:hover:not(:disabled) {
+    background-color: #1d4ed8;
+}
+
+.tag-value-input {
+    width: 100%;
+    padding: 10px;
+    font-size: 15px;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+}
+
+.tag-value-input:focus {
+    outline: 2px solid #2563eb;
+}
+
+.tag-hidden-input {
+    width: 18px;
+    height: 18px;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+#tagsTable {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+#tagsTable th,
+#tagsTable td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+#tagsTable th {
+    background-color: #e2e8f0;
+}
+
+#tagsTable tbody tr:hover {
+    background-color: #eff6ff;
 }
 
 /* Lábléc */
@@ -154,16 +164,10 @@ footer {
         margin: 20px auto;
     }
 
-    #editForm, #newClientForm {
-        padding: 15px;
-    }
 
     .actions {
         flex-direction: column;
         align-items: stretch;
     }
 
-    #deleteButton {
-        margin-right: 0;
-    }
 }

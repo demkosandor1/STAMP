@@ -75,7 +75,7 @@ function showMessage(text, isError = false) {
 
     popupTimer = setTimeout(() => {
         overlay.style.display = "none";
-    }, 30000);
+    }, 5000);
 }
 
 // Vendég és letiltott nem láthat semmit
@@ -106,7 +106,7 @@ if (!canViewClients) {
         editPanelTitle.textContent = "Új ügyfél rögzítése";
         nameSaveButton.textContent = "Rögzítés";
         editPanel.hidden = false;
-        clientName.focus();
+        clientName.focus({ preventScroll: true });
         editPanel.scrollIntoView({
             behavior: "smooth",
             block: "start"
@@ -285,7 +285,7 @@ function loadClients() {
             editPanelTitle.textContent = "Ügyfél nevének módosítása";
             nameSaveButton.textContent = "Mentés";
             editPanel.hidden = false;
-            clientName.focus();
+            clientName.focus({ preventScroll: true });
             editPanel.scrollIntoView({
                 behavior: "smooth",
                 block: "start"
