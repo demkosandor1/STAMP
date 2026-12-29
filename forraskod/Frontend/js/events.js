@@ -468,3 +468,4 @@ if (!canViewEvents) {
         "<h2>Nincs jogosultságod az oldal megtekintéséhez!</h2>";
 }
 
+//
