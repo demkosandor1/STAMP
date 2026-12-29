@@ -164,37 +164,9 @@ workerCancelButton.addEventListener("click", function () {
 
 });
 
-//Űrlap (New/edit)
-workerForm.addEventListener("submit", function (event) {
-
-    event.preventDefault();
-
-    const workerData = {
-        wrk_name: workerName.value.trim(),
-        wrk_job_title: workerJobTitle.value.trim(),
-        wrk_comment: workerComment.value.trim()
-    };
-
-    const jsonData = JSON.stringify(workerData);
-
-    if (editingWorkerId === null) {
-
-        console.log("POST kérés");
-        console.log(jsonData);
-
-    } else {
-
-        console.log("PUT kérés");
-        console.log("Módosítandó munkatárs:", editingWorkerId);
-        console.log(jsonData);
-
-    }
-
-});
-
 const message = document.getElementById("message");
 
-const apiUrl = ${Stamp.getBaseUrl()}/Workers;
+const apiUrl = `${Stamp.getBaseUrl()}/Workers`;
 
 newWorkerButton.disabled = true;
 
@@ -233,6 +205,7 @@ async function getWorkers() {
 
 getWorkers();
 
+//Űrlap (New/edit)
 workerForm.addEventListener("submit", async function (event) {
 
     event.preventDefault();

@@ -54,6 +54,13 @@
                 >
             </div>
 
+            <!--Eredeti jelszó-->
+            <div class="input-group" id="oldPasswordGroup" hidden>
+                <label for="oldPassword">Eredeti jelszó</label>
+                <input type="password" id="oldPassword"
+                autocomplete="current-password" disabled>
+            </div>
+
             <!-- Jelszó -->
             <div class="input-group">
                 <label for="password">Jelszó *</label>
@@ -81,7 +88,7 @@
             </div>
 
             <!-- Jelszóemlékeztető - későbbi funkció -->
-            <div class="input-group" hidden>
+            <div class="input-group">
                 <label for="reminder">Jelszóemlékeztető</label>
                 <input
                     type="text"
@@ -89,7 +96,6 @@
                     name="reminder"
                     placeholder="Adja meg a jelszóemlékeztetőt"
                     maxlength="30"
-                    disabled
                 >
             </div>
 
