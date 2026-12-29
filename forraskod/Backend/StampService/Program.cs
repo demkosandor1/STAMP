@@ -39,7 +39,6 @@ public class Program
       // JWT Hitelesítés regisztrálása
       var jwtKey = builder.Configuration["Jwt:Key"]!;
       SALT = jwtKey;
-      Console.WriteLine($" SALT = {SALT}");
       builder.Services.AddCors(options =>
       {
         options.AddPolicy("AllowLocalAndDev", policy =>

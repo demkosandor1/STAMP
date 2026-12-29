@@ -192,8 +192,8 @@ public partial class SqlMain : ControllerBase
 
         "USER_LOGIN" => new QueryDefinition
         {
-          //Sql = "SELECT usr_id, usr_name, usr_rank,usr_longname,usr_expire FROM users WHERE usr_name = @usr_name AND usr_pwd = @usr_pwd LIMIT 1",
-          Sql = "SELECT usr_id, usr_name, usr_rank,usr_longname,usr_expire FROM users WHERE usr_name = @usr_name LIMIT 1",
+          Sql = "SELECT usr_id, usr_name, usr_rank,usr_longname,usr_expire FROM users WHERE usr_name = @usr_name AND usr_pwd = @usr_pwd LIMIT 1",
+         //Sql = "SELECT usr_id, usr_name, usr_rank,usr_longname,usr_expire FROM users WHERE usr_name = @usr_name LIMIT 1",
           //  Sql = "SELECT usr_id, usr_name, usr_rank FROM users",
           MinRank = 0
         },
@@ -211,9 +211,9 @@ public partial class SqlMain : ControllerBase
         "USER_REGISTER" => new QueryDefinition
         {
           Sql = "INSERT INTO users (usr_shop_id,usr_rank,usr_name,usr_email,usr_longname," +
-                "usr_phone,usr_pwd,usr_expire,usr_comment,usr_hidden)" +
+                "usr_phone,usr_pwd,usr_expire,usr_pwd_reminder,usr_comment,usr_hidden)" +
                 " VALUES (1,0,@usr_name,@usr_email,@usr_longname," +
-                "@usr_phone,usr_pwd,usr_expire,@usr_comment,0)",
+                "@usr_phone,@usr_pwd,usr_expire,@usr_pwd_reminder,@usr_comment,0)",
           MinRank = 0
         },
         // BIZTONSÁGOS: Csak a saját jelszavát tudja módosítani a tokenből vett @CurrentUserId alapján!

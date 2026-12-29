@@ -25,7 +25,7 @@ form.addEventListener("submit", async function (event) {
         queryKey: "USER_LOGIN",
         parameters: [
             { name: "@usr_name", value: username },
-            { name: "@usr_plainpwd", value: password }
+            { name: "@plainpwd", value: password } //ezt ne változtasd meg !!!
         ]
     };
     // mar nem kell   const jsonData = JSON.stringify(loginData);

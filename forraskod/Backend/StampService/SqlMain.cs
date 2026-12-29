@@ -6,6 +6,7 @@ using MySqlConnector;
 //using Program;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
@@ -53,7 +54,7 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
     QueryDefinition? queryDef = SqlUtils.GetQueryByKey(request.QueryKey);
     if (queryDef == null)
     {
-      Console.WriteLine($"Ismeretlen lekérdezés: {request.QueryKey}");
+     
       return NotFound(new { error = $"Ismeretlen lekérdezés azonosító: {request.QueryKey}", emtpy = (object?)null });
     }
 
@@ -92,31 +93,60 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
       await using var connection = new MySqlConnection(connectionString);
       var SqlParams = new DynamicParameters();
 
-      Console.WriteLine("100- kapott paraméterek hozzáadása");
+      Console.WriteLine("96- kapott paraméterek hozzáadása");
       if (request.Parameters != null)
       {
         foreach (var param in request.Parameters)
         {
           // !!!! itt avatkozhatok be ha valamit akararo módosítnia a kapott adatokon
+          if (param.Name.TrimStart('@').Equals("usr_pwd", StringComparison.OrdinalIgnoreCase))
+            continue;
           SqlParams.Add(param.Name, ConvertJsonValue(param.Value));
-          Console.WriteLine($"param.Name {param.Name}:{param.Value}");
+         Console.WriteLine($"param.Name {param.Name}:{param.Value}");
         }
       }
-      Console.WriteLine($"-100 parameters hozadas kesz");
+      Console.WriteLine($"-106 parameters hozadas kesz");
       // Paraméterek beszúrása a JWT toknből,
       // ha van token. Ha nincs akor userrank 0
       InjectTokenParameters(SqlParams, currentUserRank);
+      Console.WriteLine(  110);
+    
+      if (SqlParams.ParameterNames.Contains("plainpwd")
+         && SqlParams.Get<string>("@plainpwd") is string plainpwd
+         && !string.IsNullOrWhiteSpace(plainpwd))
+      {
+        Console.WriteLine("115");
+        SqlParams.Add("@usr_pwd", Pwdgen(plainpwd, Program.SALT));
+    
+      }
 
+      if (request.QueryKey == "USER_REGISTER")
+      {
+        Console.WriteLine(122)   ;
+        if (!SqlParams.ParameterNames.Contains("usr_pwd"))
+           return Unauthorized(new { error = $"Hibás jelszó vagy felhasználónév ", emtpy = (object?)null });
+
+        try
+        {
+          await connection.ExecuteAsync(queryDef.Sql, SqlParams);
+          Console.WriteLine(126);
+          return Ok(new { message = "Sikeres regisztráció!", emtpy = (object?)null });
+//          return Ok(new { message = $"Hibás felhasználónév vagy jelszó", emtpy = (object?)null });
+        }
+        catch (MySqlException ex) when (ex.Number == 1062)
+        {
+          //return Conflict(new { error = "Ez a felhasználónév már foglalt!" });
+          return Unauthorized(new { error = $"Ez a felhasználónév már foglalt!", emtpy = (object?)null });
+        }
+      }
       if (Imatch(request.QueryKey, "USER_LOGIN"))
       {
-        Console.WriteLine($"128 OK {request.QueryKey} ");
-        Console.WriteLine($"122 OK {queryDef.Sql} ");
         var userRow = await connection.QueryFirstOrDefaultAsync(queryDef.Sql, SqlParams);
         if (userRow == null)
         {
-          return Unauthorized(new { error = $"Hibás felhasználónév vagy jelszó", emtpy = (object?)null });
+          return Unauthorized(new { error = "Hibás felhasználónév és /vagy jelszó", emtpy = (object?)null });
         }
-
+        
         var dict = (IDictionary<string, object>)userRow;
         string usr_id = dict["usr_id"].ToString()!;
         string usr_name = dict["usr_name"].ToString()!;
@@ -124,7 +154,7 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
         int usr_rank = Convert.ToInt32(dict["usr_rank"]);
         int usr_expire = Convert.ToInt32(dict["usr_expire"]);
         int usr_shop_id = Program.SHOP_ID ?? 1; //ennek majd ereteket adni kulso parameterbol
-            string token = GenerateJwtToken(usr_id, usr_name, usr_longname, usr_rank, usr_expire,usr_shop_id);
+        string token = GenerateJwtToken(usr_id, usr_name, usr_longname, usr_rank, usr_expire,usr_shop_id);
         Console.WriteLine($"Sikeres belépés: {usr_name} (Rank: {usr_rank})");
         return Ok(new
         {
@@ -139,7 +169,7 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
             token_usr_shop_id = usr_shop_id
           }
         }
-                  );
+               );
       }
 
       // --- Lekérdezések és módosítások futtatása (most már a USER_LOGIN-on kívül!) ---
@@ -240,5 +270,13 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
         signingCredentials: creds
     );
     return new JwtSecurityTokenHandler().WriteToken(token);
+  }
+  
+  private static string Pwdgen(string plainpwd, string salt)
+  {
+    byte[] inputBytes = Encoding.UTF8.GetBytes(salt + plainpwd);
+    string hash = Convert.ToHexString(SHA256.HashData(inputBytes)).ToLowerInvariant();
+ 
+    return (hash);
   }
 }
