@@ -3,15 +3,14 @@ using System.Text.Json;
 using System.Text;
 
 namespace StampService;
-
 //----
 public partial class SqlMain : ControllerBase
 {
-  public class NamedQueryRequest
-  {
+  public class QueryName
+  { 
     public string QueryKey { get; set; } = string.Empty;
     public List<SqlParamItem> Parameters { get; set; } = [];
-  }
+   }
   // -----{
   public class QueryDefinition
   {

@@ -1,5 +1,6 @@
 using Dapper;
 using Microsoft.AspNetCore.Mvc;
+// using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using MySqlConnector;
 //using Program;
@@ -14,7 +15,7 @@ namespace StampService;
 [Route("")]        // Alternative route for the entire controller
 [Route("stamp/Users")] // Alternative route for the entire controller
 
-[Route("stamp/")] //ez az URL eleje localhost:7231/stamp 
+[Route("stamp/")] //ez az URL eleje localhost:5108/stamp 
                   //Route("stamp/[controller]")]  /eredeti
                   //[Route("stamp/")] //ez az URL eleje localhost:7231/stamp
 public partial class SqlMain(IConfiguration configuration) : ControllerBase
@@ -28,14 +29,16 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
 
 
   [HttpPost]  // ez URL  URL = localhost:7231/stamp 
-              //  [HttpPost("users")]  // ez az elérési út vége lolhot:7231/stamp + users
+              //  [HttpPost("users")]  // ez az elérési út vége localhost:5108/stamp + users
               //  [HttpPost("execute")]
-  public async Task<IActionResult> Execute([FromBody] NamedQueryRequest request)
+  // [Authorize] program.cs kezeli
+  public async Task<IActionResult> Execute([FromBody] QueryName request)
   {
-      ///var jsonOptions = new JsonSerializerOptions { WriteIndented = true };
-    Console.WriteLine("Ez kell ide mert a következő soron kiakadt");
-    Console.Clear();
-    
+    ///var jsonOptions = new JsonSerializerOptions { WriteIndented = true };
+    // Console.WriteLine("Ez kell ide mert a következő soron kiakadt");
+    if (Environment.UserInteractive && !Console.IsOutputRedirected)
+       {Console.Clear();}
+
     string incomingJson = JsonSerializer.Serialize(request, jsonOptions);
   
     Console.ForegroundColor = ConsoleColor.Cyan;
@@ -152,16 +155,21 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
         var rows = await connection.QueryAsync(queryDef.Sql, SqlParams);
         return Ok(rows);
       }
+          
       if (trimmedSql.StartsWith("INSERT", StringComparison.OrdinalIgnoreCase))
       {
         var cleanSql = queryDef.Sql.TrimEnd().TrimEnd(';');
         var combinedSql = $"{cleanSql}; SELECT LAST_INSERT_ID();";
         long lastInsertId = await connection.ExecuteScalarAsync<long>(combinedSql, SqlParams);
+        Console.WriteLine($" insert affected = {lastInsertId} ");
         return Ok(new { affectedRows = lastInsertId > 0 ? 1 : 0, lastInsertId });
       }
       else
+      
       {
         int affectedRows = await connection.ExecuteAsync(queryDef.Sql, SqlParams);
+        Console.WriteLine($" update affected = {affectedRows} ");
+      //  return Ok(new { affectedRows,  lastInsertId = 0  });
         return Ok(new { affectedRows, lastInsertId = (long?)null });
       }
     } //end Try

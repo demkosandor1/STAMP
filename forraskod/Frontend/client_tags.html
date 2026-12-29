@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ügyfél címkék kezelése</title>
+    <link rel="stylesheet" href="./css/client_edit.css">
+
+    <script src="./js/stampUtils.js" defer></script> 
+    <script src="./js/client_tags.js" defer></script>
+</head>
+<body>
+
+    <header>
+        <h1>STAMP - Barcika Autoszerviz Kft.</h1>
+        <a href="./clients.html">Vissza az ügyfelekhez</a>
+    </header>
+
+    <main class="edit-container">
+        <h2 id="clientNameHeader"></h2>
+
+        <table id="tagsTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Címke</th>
+                    <th>Érték (szerkeszthető)</th>
+                    <th>Rejtett (T)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Ide töltődnek be a sorok JS-ből -->
+            </tbody>
+        </table>
+
+        <div class="actions">
+            <a href="./clients.html" id="cancelButton">Vissza</a>
+            <button id="saveTagsBtn" type="button" hidden>Változások mentése</button>
+        </div>
+
+        <p id="message" aria-live="polite"></p>
+    </main>
+
+    <footer>
+        <p>STAMP</p>
+    </footer>
+
+</body>
+</html>

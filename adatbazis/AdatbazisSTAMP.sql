@@ -20,7 +20,7 @@ SET time_zone = "+00:00";
 --
 -- Adatbázis: `stamp`
 --
-CREATE DATABASE IF NOT EXISTS `stamp` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS `stamp` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci;
 USE `stamp`;
 
 -- --------------------------------------------------------
@@ -33,11 +33,11 @@ DROP TABLE IF EXISTS `clients`;
 CREATE TABLE IF NOT EXISTS `clients` (
   `cli_id` int NOT NULL AUTO_INCREMENT,
   `cli_shop_id` int DEFAULT NULL,
-  `cli_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT '',
+  `cli_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT '',
   `cli_hidden` tinyint DEFAULT '0',
   PRIMARY KEY (`cli_id`),
   UNIQUE KEY `clients_UN` (`cli_shop_id`,`cli_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=37 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=37 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
 
 --
 -- A tábla adatainak kiíratása `clients`
@@ -89,11 +89,11 @@ CREATE TABLE IF NOT EXISTS `client_tag` (
   `ctag_shop_id` int DEFAULT NULL,
   `ctag_client_id` int DEFAULT NULL COMMENT 'belongs to which customer',
   `ctag_label_id` int DEFAULT NULL,
-  `ctag_value` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT '',
+  `ctag_value` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT '',
   `ctag_hidden` tinyint DEFAULT '0',
   PRIMARY KEY (`ctag_id`),
   KEY `client_tag_ctag_shop_id_IDX` (`ctag_shop_id`,`ctag_client_id`,`ctag_label_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=210 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='detailed information for clients';
+) ENGINE=InnoDB AUTO_INCREMENT=210 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci COMMENT='detailed information for clients';
 
 --
 -- A tábla adatainak kiíratása `client_tag`
@@ -178,8 +178,8 @@ CREATE TABLE IF NOT EXISTS `events` (
   `evn_measure` decimal(8,3) DEFAULT '0.000' COMMENT 'duration or quantity',
   `evn_price` decimal(8,2) DEFAULT '0.00' COMMENT 'egysegar',
   `evn_total` decimal(8,2) DEFAULT '0.00',
-  `evn_unit` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT 'mertekegyseg',
-  `evn_comment` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT '',
+  `evn_unit` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT NULL COMMENT 'mertekegyseg',
+  `evn_comment` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT '',
   `evn_wrk_id` int DEFAULT NULL COMMENT 'who did the job',
   `evn_usr_id` int DEFAULT NULL,
   `evn_created` datetime NOT NULL,
@@ -189,7 +189,7 @@ CREATE TABLE IF NOT EXISTS `events` (
   KEY `events_FK_1` (`evn_srv_id`),
   KEY `events_FK_3` (`evn_usr_id`),
   KEY `events_FK` (`evn_wrk_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
 
 --
 -- A tábla adatainak kiíratása `events`
@@ -227,10 +227,10 @@ CREATE TABLE IF NOT EXISTS `item` (
   `item_id` int NOT NULL AUTO_INCREMENT,
   `item_shop_id` int DEFAULT NULL,
   `item_client_id` int NOT NULL DEFAULT '0',
-  `item_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT '',
+  `item_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT '',
   `item_hidden` tinyint DEFAULT '0',
   PRIMARY KEY (`item_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
 
 --
 -- A tábla adatainak kiíratása `item`
@@ -253,12 +253,12 @@ CREATE TABLE IF NOT EXISTS `item_tag` (
   `itag_shop_id` int DEFAULT NULL,
   `itag_item_id` int DEFAULT NULL COMMENT 'belong to which item',
   `itag_label_id` int DEFAULT NULL,
-  `itag_value` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT '',
+  `itag_value` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT '',
   `Column1` tinyint DEFAULT '0',
   PRIMARY KEY (`itag_id`),
   UNIQUE KEY `item_tags_UN` (`itag_item_id`,`itag_label_id`),
   KEY `item_details_FK_1` (`itag_label_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
 
 --
 -- A tábla adatainak kiíratása `item_tag`
@@ -279,16 +279,16 @@ DROP TABLE IF EXISTS `labels`;
 CREATE TABLE IF NOT EXISTS `labels` (
   `lbl_id` int NOT NULL AUTO_INCREMENT,
   `lbl_shop_id` int DEFAULT NULL COMMENT 'Every shop may have different tags',
-  `lbl_table` varchar(3) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'it',
+  `lbl_table` varchar(3) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT 'it',
   `lbl_listorder` int DEFAULT '5' COMMENT 'if nullor ,<0 then  hide from queryes',
-  `lbl_label` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
-  `lbl_value_type` varchar(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'C' COMMENT 'datatype  C(String) N(umeric) D(ate)',
+  `lbl_label` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT NULL,
+  `lbl_value_type` varchar(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci NOT NULL DEFAULT 'C' COMMENT 'datatype  C(String) N(umeric) D(ate)',
   `lbl_value_len` decimal(28,2) NOT NULL DEFAULT '28.00' COMMENT 'N(max len for str or precision for num, min len for str or digit for num )',
   `lbl_hidden` tinyint DEFAULT '0',
   PRIMARY KEY (`lbl_id`),
   KEY `labels_FK` (`lbl_table`),
   KEY `labels_shop_id_IDX` (`lbl_shop_id`,`lbl_table`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=24 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='optional template columns';
+) ENGINE=InnoDB AUTO_INCREMENT=24 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci COMMENT='optional template columns';
 
 --
 -- A tábla adatainak kiíratása `labels`
@@ -320,13 +320,13 @@ DROP TABLE IF EXISTS `services`;
 CREATE TABLE IF NOT EXISTS `services` (
   `srv_id` int NOT NULL AUTO_INCREMENT,
   `srv_shop_id` int DEFAULT NULL,
-  `srv_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT '',
+  `srv_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT '',
   `srv_measure` decimal(8,3) DEFAULT '1.000' COMMENT 'minutes or pieces',
   `srv_price` decimal(8,2) DEFAULT '1.00' COMMENT 'unit price',
-  `srv_unit` varchar(12) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT '',
+  `srv_unit` varchar(12) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT '',
   `srv_hidden` tinyint DEFAULT '0',
   PRIMARY KEY (`srv_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
 
 --
 -- A tábla adatainak kiíratása `services`
@@ -345,10 +345,10 @@ INSERT INTO `services` (`srv_id`, `srv_shop_id`, `srv_name`, `srv_measure`, `srv
 DROP TABLE IF EXISTS `shop`;
 CREATE TABLE IF NOT EXISTS `shop` (
   `shop_id` int NOT NULL AUTO_INCREMENT,
-  `shop_name` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '',
+  `shop_name` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci NOT NULL DEFAULT '',
   `shop_hidden` tinyint DEFAULT '0',
   PRIMARY KEY (`shop_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='This table hold the company details\nOnly admin can add or modify';
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci COMMENT='This table hold the company details\nOnly admin can add or modify';
 
 --
 -- A tábla adatainak kiíratása `shop`
@@ -373,13 +373,13 @@ CREATE TABLE IF NOT EXISTS `shop_tags` (
   `stag_id` int NOT NULL AUTO_INCREMENT,
   `stag_shop_id` int DEFAULT NULL COMMENT 'belongs to which customer',
   `stag_label_id` int DEFAULT NULL,
-  `stag_paramname` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
-  `stag_value` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT '',
+  `stag_paramname` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT NULL,
+  `stag_value` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT '',
   `stag_hidden` tinyint DEFAULT '0',
   PRIMARY KEY (`stag_id`),
   UNIQUE KEY `shop_tags_UN` (`stag_shop_id`,`stag_label_id`),
   KEY `shop_tags_FK_1` (`stag_label_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=82 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Details for shop table';
+) ENGINE=InnoDB AUTO_INCREMENT=82 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci COMMENT='Details for shop table';
 
 --
 -- A tábla adatainak kiíratása `shop_tags`
@@ -408,11 +408,11 @@ INSERT INTO `shop_tags` (`stag_id`, `stag_shop_id`, `stag_label_id`, `stag_param
 
 DROP TABLE IF EXISTS `tables`;
 CREATE TABLE IF NOT EXISTS `tables` (
-  `tbl_id` varchar(4) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
-  `tbl_name` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
-  `tbl_comment` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `tbl_id` varchar(4) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci NOT NULL,
+  `tbl_name` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT NULL,
+  `tbl_comment` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT NULL,
   UNIQUE KEY `id` (`tbl_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='list of tables,no user modifyable, not even admin';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci COMMENT='list of tables,no user modifyable, not even admin';
 
 --
 -- A tábla adatainak kiíratása `tables`
@@ -443,15 +443,15 @@ CREATE TABLE IF NOT EXISTS `users` (
   `usr_id` int NOT NULL AUTO_INCREMENT,
   `usr_shop_id` int NOT NULL DEFAULT '1',
   `usr_rank` int NOT NULL DEFAULT '0' COMMENT '32:admin 16:boss 8:delete 4:edit 2:create 1:readonly 0:guest -1:disabled',
-  `usr_name` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'min 4 char ékezet hibát okozhat',
-  `usr_email` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT 'email  name 4 char',
-  `usr_longname` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT 'Long name',
-  `usr_phone` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
-  `usr_pwd_reminder` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT 'for forgetted password',
-  `usr_pwd` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT 'Encrypted',
+  `usr_name` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci NOT NULL COMMENT 'min 4 char ékezet hibát okozhat',
+  `usr_email` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT NULL COMMENT 'email  name 4 char',
+  `usr_longname` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT NULL COMMENT 'Long name',
+  `usr_phone` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT NULL,
+  `usr_pwd_reminder` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT NULL COMMENT 'for forgetted password',
+  `usr_pwd` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT NULL COMMENT 'Encrypted',
   `usr_expire` int DEFAULT '300' COMMENT 'inactivity time  before kick out in seconds',
   `usr_created` datetime DEFAULT CURRENT_TIMESTAMP,
-  `usr_comment` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `usr_comment` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT NULL,
   `usr_hidden` tinyint DEFAULT '0',
   PRIMARY KEY (`usr_id`),
   UNIQUE KEY `users_UN` (`usr_name`),
@@ -524,12 +524,12 @@ DROP TABLE IF EXISTS `workers`;
 CREATE TABLE IF NOT EXISTS `workers` (
   `wrk_id` int NOT NULL AUTO_INCREMENT,
   `wrk_shop_id` int DEFAULT NULL,
-  `wrk_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT '',
-  `wrk_job_title` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `wrk_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT '',
+  `wrk_job_title` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT NULL,
   `wrk_hidden` tinyint DEFAULT '0',
-  `wrk_comment` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `wrk_comment` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci DEFAULT NULL,
   PRIMARY KEY (`wrk_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
 
 --
 -- A tábla adatainak kiíratása `workers`
