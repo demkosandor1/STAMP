@@ -5,28 +5,130 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>STAMP - Események</title>
     <link rel="stylesheet" href="./css/table.css">
+
+    <script src="./js/stampUtils.js" defer></script>
     <script src="./js/events.js" defer></script>
 </head>
 <body>
 
     <header>
-        <h1>Események</h1>
+        <h1>STAMP - Barcika Autoszerviz Kft.</h1>
         <a href="./dashboard.html">Vissza a dashboardra</a>
     </header>
 
     <main class="events-container">
 
-        <div class="events-actions">
-            <button type="button" id="loadButton">Betöltés</button>
-            <button type="button" id="saveButton">Mentés</button>
+        <h2>Események</h2>
+
+        <div class="search-container">
+            <input type="search" id="searchInput"
+                   placeholder="Esemény keresése..."
+                   aria-label="Esemény keresése">
+
+            <button type="button" id="newEventButton">
+                + Új esemény
+            </button>
         </div>
 
         <div class="table-container">
-            <table id="eventsTable"></table>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Azonosító</th>
+                        <th>Dátum</th>
+                        <th>Szolgáltatás</th>
+                        <th>Mennyiség</th>
+                        <th>Egységár</th>
+                        <th>Összeg</th>
+                        <th>Kijelölés</th>
+                    </tr>
+                </thead>
+
+                <tbody id="eventsTable"></tbody>
+            </table>
         </div>
 
-        
+        <div class="actions">
+            <button type="button" id="editButton" hidden>
+                Módosítás
+            </button>
+        </div>
+
+        <section id="eventPanel" hidden>
+
+            <h2 id="eventPanelTitle"></h2>
+
+            <form id="eventForm">
+
+                <div class="input-group">
+                    <label for="eventDate">Dátum</label>
+                    <input type="date" id="eventDate" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="eventService">Szolgáltatás</label>
+                    <select id="eventService" required></select>
+                </div>
+
+                <div class="input-group">
+                    <label for="eventItem">Jármű</label>
+                    <select id="eventItem"></select>
+                </div>
+
+                <div class="input-group">
+                    <label for="eventWorker">Munkatárs</label>
+                    <select id="eventWorker"></select>
+                </div>
+
+                <div class="input-group">
+                    <label for="eventMeasure">Mennyiség</label>
+                    <input type="number" id="eventMeasure" step="0.001">
+                </div>
+
+                <div class="input-group">
+                    <label for="eventUnit">Mértékegység</label>
+                    <input type="text" id="eventUnit">
+                </div>
+
+                <div class="input-group">
+                    <label for="eventPrice">Egységár</label>
+                    <input type="number" id="eventPrice" step="0.01">
+                </div>
+
+                <div class="input-group">
+                    <label for="eventTotal">Összesen</label>
+                    <input type="number" id="eventTotal" step="0.01" readonly>
+                </div>
+
+                <div class="input-group">
+                    <label for="eventComment">Megjegyzés</label>
+                    <textarea id="eventComment" rows="3"></textarea>
+                </div>
+
+                <div class="actions">
+                    <button type="button" id="eventDeleteButton" hidden>
+                        Törlés
+                    </button>
+
+                    <button type="button" id="eventCancelButton">
+                        Mégse
+                    </button>
+
+                    <button type="submit" id="eventSaveButton">
+                     Mentés
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+        <p id="message" aria-live="polite"></p>
+
     </main>
+
+    <footer>
+        <p>STAMP</p>
+    </footer>
 
 </body>
 </html>

@@ -43,7 +43,8 @@ header a:hover {
 .clients-container,
 .permissions-container,
 .workers-container,
-.products-container {
+.products-container
+.events-container {
     width: 90%;
     max-width: 1000px;
     margin: 30px auto;
@@ -63,7 +64,8 @@ header a:hover {
 
 #newClientButton,
 #newWorkerButton,
-#newItemButton {
+#newItemButton,
+#newEventButton {
     background-color: #2563eb;
     color: white;
     padding: 12px 24px;
@@ -74,7 +76,8 @@ header a:hover {
 
 #newClientButton:hover,
 #newWorkerButton:hover,
-#newItemButton:hover {
+#newItemButton:hover,
+#newEventButton:hover {
     background-color: #1d4ed8;
 }
 
@@ -133,31 +136,6 @@ input[type="radio"] {
     cursor: pointer;
 }
 
-.events-container {
-    width: 90%;
-    max-width: 1000px;
-    margin: 30px auto;
-}
-
-.events-actions {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 20px;
-}
-
-.events-actions button {
-    background-color: #2563eb;
-    color: white;
-    padding: 12px 24px;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-}
-
-.events-container .table-container {
-    min-height: 100px;
-}
-
 /* Módosítás gomb */
 
 .actions {
@@ -184,7 +162,8 @@ input[type="radio"] {
 
 /*Jogosultság választó permissions.html*/
 #rankPanel,
-#workerPanel {
+#workerPanel,
+#eventPanel {
     background-color: white;
     padding: 25px;
     margin-top: 20px;
@@ -224,20 +203,26 @@ input[type="radio"] {
     background-color: #475569;
 }
 
-    /*Worker.html*/
-#workerForm .input-group {
+/* Munkatársak és események űrlapjai */
+
+#workerForm .input-group,
+#eventForm .input-group {
     display: flex;
     flex-direction: column;
     gap: 8px;
     margin-bottom: 20px;
 }
 
-#workerForm label {
+#workerForm label,
+#eventForm label {
     font-weight: bold;
 }
 
 #workerForm input,
-#workerForm textarea {
+#workerForm textarea,
+#eventForm input,
+#eventForm textarea,
+#eventForm select {
     width: 100%;
     padding: 12px;
     font-size: 16px;
@@ -247,15 +232,20 @@ input[type="radio"] {
 }
 
 #workerForm input:focus,
-#workerForm textarea:focus {
+#workerForm textarea:focus,
+#eventForm input:focus,
+#eventForm textarea:focus,
+#eventForm select:focus {
     outline: 2px solid #2563eb;
 }
 
-#workerForm textarea {
+#workerForm textarea,
+#eventForm textarea {
     resize: vertical;
 }
 
-#workerForm button {
+#workerForm button,
+#eventForm button {
     padding: 12px 24px;
     border: none;
     border-radius: 8px;
@@ -264,41 +254,48 @@ input[type="radio"] {
     cursor: pointer;
 }
 
-#workerSaveButton {
+#workerSaveButton,
+#eventSaveButton {
     background-color: #2563eb;
 }
 
-#workerSaveButton:hover {
+#workerSaveButton:hover,
+#eventSaveButton:hover {
     background-color: #1d4ed8;
 }
 
-#workerCancelButton {
+#workerCancelButton,
+#eventCancelButton {
     background-color: #475569;
 }
 
-#workerCancelButton:hover {
+#workerCancelButton:hover,
+#eventCancelButton:hover {
     background-color: #334155;
 }
 
-#workerDeleteButton {
+#workerDeleteButton,
+#eventDeleteButton {
     background-color: #dc2626;
-    margin-right: auto;
 }
 
-#workerDeleteButton:hover {
+#workerDeleteButton:hover,
+#eventDeleteButton:hover {
     background-color: #b91c1c;
 }
 
-#workerPanel {
+#workerPanel,
+#eventPanel {
     padding: 15px;
 }
 
-#workerForm .actions button {
+#workerForm .actions button,
+#eventForm .actions button {
     flex: 1;
 }
 
-#workerDeleteButton {
-    margin-right: 0;
+#eventTotal {
+    background-color: #f1f5f9;
 }
 
 /* clients.html gomb + módosító panel*/
