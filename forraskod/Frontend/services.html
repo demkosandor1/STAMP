@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STAMP - Szolgáltatások</title>
+    <link rel="stylesheet" href="./css/table.css">
+    <script src="./js/stampUtils.js" defer></script>
+    <script src="./js/services.js" defer></script>
+</head>
+<body>
+
+    <header>
+        <h1>STAMP - Barcika Autoszerviz Kft.</h1>
+        <a href="./dashboard.html">Vissza a dashboardra</a>
+    </header>
+
+    <main class="services-container">
+
+        <h2>Szolgáltatások</h2>
+
+        <div class="search-container">
+
+            <input type="search" id="searchInput"
+                   placeholder="Keresés név vagy azonosító alapján...">
+
+            <button type="button" id="newServiceButton" hidden>
+                + Új szolgáltatás
+            </button>
+
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Azonosító</th>
+                        <th>Szolgáltatás neve</th>
+                        <th>Mennyiség</th>
+                        <th>Mértékegység</th>
+                        <th>Egységár</th>
+                        <th>Kijelölés</th>
+                    </tr>
+                </thead>
+
+                <tbody id="servicesTable"></tbody>
+            </table>
+        </div>
+
+        <div class="actions">
+            <button type="button" id="editButton" hidden>
+                Módosítás
+            </button>
+        </div>
+        <section id="servicePanel" hidden>
+
+            <h2 id="servicePanelTitle"></h2>
+
+            <form id="serviceForm">
+
+                <div class="input-group">
+                    <label for="serviceName">Szolgáltatás neve</label>
+                    <input type="text" id="serviceName" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="serviceMeasure">Mennyiség</label>
+                    <input type="number" id="serviceMeasure" step="0.001" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="serviceUnit">Mértékegység</label>
+                    <input type="text" id="serviceUnit">
+                </div>
+
+                <div class="input-group">
+                    <label for="servicePrice">Egységár</label>
+                    <input type="number" id="servicePrice" step="0.01" required>
+                </div>
+
+                <div class="actions">
+
+                    <button type="button" id="serviceDeleteButton" hidden>
+                        Törlés
+                    </button>
+
+                    <button type="button" id="serviceCancelButton">
+                        Mégse
+                    </button>
+
+                    <button type="submit" id="serviceSaveButton">
+                        Mentés
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+        <p id="message" aria-live="polite"></p>
+
+    </main>
+
+    <footer>
+        <p>STAMP</p>
+    </footer>
+
+</body>
+</html>
