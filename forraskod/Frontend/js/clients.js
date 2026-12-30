@@ -213,7 +213,6 @@ async function getClients(params) {
             body: JSON.stringify(requestData)
         });
         const responseText = await response.text();
-        console.log("responseText:", responseText);
 
         if (response.ok) {
             if (isSetOperation) {
@@ -240,13 +239,14 @@ async function getClients(params) {
             if (lowerText.includes("duplicate") || lowerText.includes("1062")) {
                 showMessage("Hiba: Már létezik ilyen nevű ügyfél!", true);
             } else {
-                let cleanMsg = responseText;
-                try {
-                    const parsed = JSON.parse(responseText);
-                    if (parsed && parsed.error) cleanMsg = parsed.error;
-                } catch (_) {}
-                showMessage(`Hiba (${response.status}): ${cleanMsg}`, true);
-            }
+                if (response.status === 409) {
+                    showMessage("Már létezik ilyen nevű ügyfél!", true);
+                } else if (response.status >= 500) {
+                    showMessage("Szerveroldali hiba történt!", true);
+                } else {
+                showMessage("Sikertelen művelet!", true);
+                }
+}
         }
     } catch (error) {
         console.error("Kapcsolódási hiba:", error.message || error);

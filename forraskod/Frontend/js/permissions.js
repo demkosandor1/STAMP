@@ -144,42 +144,34 @@ if (rankSaveButton) {
             });
 
             const responseText = await response.text();
-            console.log("responsetext:", responseText);
+            if (response.ok) {
 
-            let data = JSON.parse(responseText);
-            try {
-                data = JSON.parse(responseText);
-                // megnezzuk, hogy tomb-e, hnam akkro ctcs
-                if (Array.isArray(data) && data.length > 0) {
+                 let data = await response.json();
+
+                if (Array.isArray(data)) {
                     data = data[0];
                 }
-            } catch {
-                // Ha a szerver sima szöveget küldött JSON helyett
-                data = { message: responseText };
-            }
-            if (response.ok) {
-                const serverMsg = data.message || data.msg || data.error || data.statusText || "";          
 
-                const { affectedRows, lastInsertId } = data;
-   
-                if (affectedRows > 0) {
+                if (data?.affectedRows > 0) {
+
                     message.textContent = "Sikeres jogosultságmódosítás!";
                     message.style.color = "green";
+
                     rankPanel.hidden = true;
                     editButton.hidden = true;
+
                     await getUsers();
+
                 } else {
-                    message.textContent = serverMsg || "Nem történt módosítás (0 érintett sor).";
+
+                    message.textContent = "Nem történt módosítás.";
                     message.style.color = "orange";
                 }
+
             } else {
-                let errorMsg = "Sikertelen jogosultságmódosítás!";
-                try {
-                    const errData = JSON.parse(responseText);
-                    if (errData.error) errorMsg = errData.error;
-                } catch { }
-                message.textContent = errorMsg;
-                message.style.color = "red";
+
+                message.textContent = "Sikertelen jogosultságmódosítás!";
+                message.style.color = "red";      
             }
 
         } catch (error) {
@@ -212,7 +204,6 @@ async function getUsers() {
 
         console.log("kérés elkuldve");
         const responseText = await response.text();
-        console.log("Szerver válasza:", responseText);
 
         if (response.ok) {
             users = JSON.parse(responseText);
@@ -223,7 +214,7 @@ async function getUsers() {
         }
 
     } catch (error) {
-        message.textContent = error.message || "Hiba történt az adatlekérés során!";
+        message.textContent = "Hiba történt az adatlekérés során!";
         message.style.color = "red";
         console.error(message.textContent);
     }

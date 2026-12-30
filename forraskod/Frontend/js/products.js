@@ -174,7 +174,6 @@ if (!canViewItems) {
         if (!nameToSave ) return;
         if (idToSave === 0 && !canCreateItem) return;
         if (idToSave > 0 && !canRenameItem) return;
-        console.log("idtosve",idToSave) ;
         await getItems({ item_id: idToSave, item_name: nameToSave });
     });
     // Ügyfelek és termékek betöltése oldalbetöltéskor
@@ -214,7 +213,6 @@ async function getItems(params) {
             body: JSON.stringify(requestData)
         });
         const responseText = await response.text();
-        console.log("responseText:", responseText);
 
         if (response.ok) {
             if (isSetOperation) {
@@ -239,14 +237,15 @@ async function getItems(params) {
             console.error("Szerver hiba:", response.status, responseText);
             const lowerText = responseText.toLowerCase();
             if (lowerText.includes("duplicate") || lowerText.includes("1062")) {
-                showMessage("Hiba: Már létezik ilyen nevű termék!", true);
+                showMessage("Hiba: Már létezik ilyen nevű jármű!", true);
             } else {
-                let cleanMsg = responseText;
-                try {
-                    const parsed = JSON.parse(responseText);
-                    if (parsed && parsed.error) cleanMsg = parsed.error;
-                } catch (_) {}
-                showMessage(`Hiba (${response.status}): ${cleanMsg}`, true);
+                if (response.status === 409) {
+                    showMessage("Már létezik ilyen nevű jármű!", true);
+                } else if (response.status >= 500) {
+                    showMessage("Szerveroldali hiba történt!", true);
+                } else {
+                showMessage("Sikertelen művelet!", true);
+                }
             }
         }
     } catch (error) {

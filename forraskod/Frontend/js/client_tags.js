@@ -1,8 +1,6 @@
 // ./js/client_tags.js
 
 const userId       = Stamp.getToken("userId");
-const userName     = Stamp.getToken("userName");
-const userLongName = Stamp.getToken("userLongname");
 const userRank     = Number(Stamp.getToken("userRank"));
 
 // URL paraméterek kiolvasása
@@ -25,56 +23,23 @@ let popupTimer = null;
 
 // Saját felugró ablak (modal), ami 3 mp után magától eltűnik
 function showMessage(text, isError = false) {
-    let overlay = document.getElementById("customPopupOverlay");
 
-    // Ha még nem létezik a felugró ablak a DOM-ban, létrehozzuk
-    if (!overlay) {
-        overlay = document.createElement("div");
-        overlay.id = "customPopupOverlay";
-        Object.assign(overlay.style, {
-            position: "fixed",
-            top: "0",
-            left: "0",
-            width: "100%",
-            height: "100%",
-            backgroundColor: "rgba(0, 0, 0, 0.35)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: "9999"
-        });
-
-        const box = document.createElement("div");
-        box.id = "customPopupBox";
-        Object.assign(box.style, {
-            backgroundColor: "#fff",
-            padding: "20px 32px",
-            borderRadius: "8px",
-            boxShadow: "0 4px 16px rgba(0, 0, 0, 0.25)",
-            fontSize: "16px",
-            fontWeight: "bold",
-            textAlign: "center",
-            maxWidth: "400px"
-        });
-
-        overlay.appendChild(box);
-        document.body.appendChild(overlay);
-    }
-
+    const overlay = document.getElementById("customPopupOverlay");
     const box = document.getElementById("customPopupBox");
+
     box.textContent = text;
-    box.style.color = isError ? "#c0392b" : "#27ae60";
-    box.style.border = isError ? "2px solid #c0392b" : "2px solid #27ae60";
-    overlay.style.display = "flex";
+    box.classList.toggle("popup-error", isError);
+
+    overlay.hidden = false;
 
     if (popupTimer) {
         clearTimeout(popupTimer);
     }
 
-    // 3 másodperc (3000 ms) múlva automatikusan eltűnik
     popupTimer = setTimeout(() => {
-        overlay.style.display = "none";
+        overlay.hidden = true;
     }, 3000);
+
 }
 
 // Közös segédfüggvény a backend hívásokhoz a Stamp modul használatával
@@ -98,8 +63,7 @@ async function sendQuery(queryKey, parameters) {
     }
 
     if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`Szerver hiba (${response.status}): ${errorText}`);
+    throw new Error("Szerveroldali hiba történt!");
     }
 
     return await response.json();
@@ -121,7 +85,6 @@ async function loadClientTags(targetCliId, ctagHidden = 0) {
         const data = await sendQuery("CLIENT_TAGS_SELECT", parameters);
         renderTagsTable(data);
     } catch (err) {
-        console.error("Hiba az adatok betöltésekor:", err);
         showMessage(err.message, true);
     }
 }
@@ -246,26 +209,44 @@ async function saveModifiedTags() {
 
         showMessage("Sikeres mentés!");
     } catch (err) {
-        console.error("Hiba a mentés során:", err);
         showMessage(err.message, true);
     }
 }
 
 // 4. Eseménykezelők bekötése és oldal inicializálása
+
 const clientNameHeader = document.getElementById("clientNameHeader");
 
 if (!canView) {
-    const editContainer = document.querySelector(".edit-container");
-    if (editContainer) {
-        editContainer.innerHTML = '<h2>Nincs jogosultságod az oldal megtekintéséhez!</h2><p style="color: red;">Vendég vagy letiltott fiókkal ez a felület nem érhető el.</p><div class="actions"><a href="./clients.html" id="cancelButton">Vissza</a></div>';
-    }
+
+    clientNameHeader.textContent =
+        "Nincs jogosultságod az oldal megtekintéséhez!";
+
+    document.getElementById("tagsTable").hidden = true;
+    document.getElementById("saveTagsBtn").hidden = true;
+
+    const message = document.getElementById("message");
+
+    message.textContent = "Ez a felület nem érhető el.";
+    message.classList.add("error-message");
+
 } else {
-    document.getElementById("saveTagsBtn").addEventListener("click", saveModifiedTags);
+
+    document.getElementById("saveTagsBtn")
+        .addEventListener("click", saveModifiedTags);
 
     if (cliId && !isNaN(cliId)) {
-        clientNameHeader.textContent = clientName ? `${clientName} (ID: ${cliId})` : `Ügyfél ID: ${cliId}`;
+
+        clientNameHeader.textContent = clientName
+            ? `${clientName} (ID: ${cliId})`
+            : `Ügyfél ID: ${cliId}`;
+
         loadClientTags(cliId, 0);
+
     } else {
+
         clientNameHeader.textContent = "Hiányzó ügyfél azonosító!";
+
     }
+
 }
