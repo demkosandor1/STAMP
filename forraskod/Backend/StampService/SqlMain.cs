@@ -1,14 +1,18 @@
 using Dapper;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.CodeAnalysis.Elfie.Extensions;
+using Microsoft.CodeAnalysis.Elfie.Model.Tree;
 // using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using MySqlConnector;
 //using Program;
 using System.IdentityModel.Tokens.Jwt;
+using System.Runtime.CompilerServices;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace StampService;
 
@@ -21,27 +25,29 @@ namespace StampService;
                   //[Route("stamp/")] //ez az URL eleje localhost:7231/stamp
 public partial class SqlMain(IConfiguration configuration) : ControllerBase
 {
-  
+
   private readonly string connectionString = configuration.GetConnectionString("DefaultConnection")
                     ?? throw new InvalidOperationException("Connection string not found.");
-
+  private readonly int SHOP_ID = configuration.GetValue<int>("SHOP_ID", 1);
+  private readonly string SALT = configuration["SALT"]
+        ?? throw new InvalidOperationException("SALT not found.");
   private static readonly JsonSerializerOptions jsonOptions = new() { WriteIndented = true };
-
-
-
+ 
+  
   [HttpPost]  // ez URL  URL = localhost:7231/stamp 
               //  [HttpPost("users")]  // ez az elérési út vége localhost:5108/stamp + users
               //  [HttpPost("execute")]
-  // [Authorize] program.cs kezeli
+              // [Authorize] program.cs kezeli
   public async Task<IActionResult> Execute([FromBody] QueryName request)
   {
     ///var jsonOptions = new JsonSerializerOptions { WriteIndented = true };
     // Console.WriteLine("Ez kell ide mert a következő soron kiakadt");
     if (Environment.UserInteractive && !Console.IsOutputRedirected)
-       {Console.Clear();}
+    { Console.Clear(); }
 
     string incomingJson = JsonSerializer.Serialize(request, jsonOptions);
-  
+
+
     Console.ForegroundColor = ConsoleColor.Cyan;
     Console.WriteLine($"--- [BEJÖVŐ KÉRÉS ({DateTime.Now:HH:mm:ss})] ---");
     Console.WriteLine(incomingJson);
@@ -54,7 +60,7 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
     QueryDefinition? queryDef = SqlUtils.GetQueryByKey(request.QueryKey);
     if (queryDef == null)
     {
-     
+
       return NotFound(new { error = $"Ismeretlen lekérdezés azonosító: {request.QueryKey}", emtpy = (object?)null });
     }
 
@@ -74,7 +80,7 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
         return Unauthorized(new { error = "A művelethez bejelentkezés szükséges.", emtpy = (object?)null });
       }
       // A valódi, aktuális rang lekérdezése az adatbázisból (nem csak a tokenből!)
-      currentUserRank = await GetCurrentUserRankFromDbAsync();
+      currentUserRank = await GetRank();
 
       if (currentUserRank < requiredRank)
       {
@@ -86,94 +92,160 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
           yourRank = currentUserRank
         });
       }
-    } //End if  rankellenorzes
+    } //End if  rankellenorzes --------------------
 
-    try
+    try ///
     {
       await using var connection = new MySqlConnection(connectionString);
+      
+      DateTime? usr_created ; //Hamarabb használom min a tokendenerálás
+      string usr_name ="";
       var SqlParams = new DynamicParameters();
-
-      Console.WriteLine("96- kapott paraméterek hozzáadása");
+      Log("kapott @paraméterek hozzáadása");
       if (request.Parameters != null)
       {
         foreach (var param in request.Parameters)
         {
-          // !!!! itt avatkozhatok be ha valamit akararo módosítnia a kapott adatokon
-          if (param.Name.TrimStart('@').Equals("usr_pwd", StringComparison.OrdinalIgnoreCase))
-            continue;
           SqlParams.Add(param.Name, ConvertJsonValue(param.Value));
-         Console.WriteLine($"param.Name {param.Name}:{param.Value}");
+          Log($"param.Name {param.Name}:{param.Value}");
         }
       }
-      Console.WriteLine($"-106 parameters hozadas kesz");
-      // Paraméterek beszúrása a JWT toknből,
-      // ha van token. Ha nincs akor userrank 0
-      InjectTokenParameters(SqlParams, currentUserRank);
-      Console.WriteLine(  110);
-    
-      if (SqlParams.ParameterNames.Contains("plainpwd")
-         && SqlParams.Get<string>("@plainpwd") is string plainpwd
-         && !string.IsNullOrWhiteSpace(plainpwd))
-      {
-        Console.WriteLine("115");
-        SqlParams.Add("@usr_pwd", Pwdgen(plainpwd, Program.SALT));
-    
-      }
-
+      Log($"parameters hozadas kesz");
+      //USER_REGISTER----------------------------------
       if (request.QueryKey == "USER_REGISTER")
       {
-        Console.WriteLine(122)   ;
-        if (!SqlParams.ParameterNames.Contains("usr_pwd"))
-           return Unauthorized(new { error = $"Hibás jelszó vagy felhasználónév ", emtpy = (object?)null });
-
+        Log("USER_REGISTER");
+        if (!(SqlParams.ParameterNames.Contains("plainpwd")
+            && SqlParams.ParameterNames.Contains("usr_name"))
+           ) 
+          return Unauthorized(new { error = $"Hibás jelszó vagy felhasználónév ", emtpy = (object?)null });
         try
         {
-          await connection.ExecuteAsync(queryDef.Sql, SqlParams);
-          Console.WriteLine(126);
-          return Ok(new { message = "Sikeres regisztráció!", emtpy = (object?)null });
-//          return Ok(new { message = $"Hibás felhasználónév vagy jelszó", emtpy = (object?)null });
+          // var cleanSql = queryDef.Sql.TrimEnd().TrimEnd(';');
+          // var combinedSql = $"{cleanSql}; SELECT LAST_INSERT_ID();";
+          //          var insertedRow = await connection.QueryFirstOrDefaultAsync(queryDef.Sql, SqlParams);
+
+          //var sor = await connection.QueryFirstOrDefaultAsync<dynamic?>(sql, new { UserNam_ = username });
+          Log("Ez még fut");
+          foreach (string nev in SqlParams.ParameterNames)
+          {
+            object? ertek = SqlParams.Get<object>(nev);
+            Log($"{nev} = {ertek ?? "NULL"}");
+          }
+          var (usrid, usrcreated) = await connection.QueryFirstOrDefaultAsync<(int?, DateTime?)>(queryDef.Sql, SqlParams);
+          
+          foreach (string nev in SqlParams.ParameterNames)
+          {
+            object? ertek = SqlParams.Get<object>(nev);
+            Log($"{nev} = {ertek ?? "NULL"}");
+          }
+          
+          Log();
+          if (usrid == null)
+          {
+            Log();
+            return Unauthorized(new { error = "Regiszrálás sikertelen", emtpy = (object?)null });
+          }
+          else
+          { //
+            Log();
+            SqlParams.Add("@usr_id", usrid); //Hogy tudjuk melyik az uj rekoerd
+            // usr_created most kérdetük le
+            SqlParams.Add("@usr_pwd",        //hash jelszó, idáig null volt
+              Pwdgen(SqlParams.Get<string>("@usr_name"),
+                     SqlParams.Get<string>("@plainpwd"),
+                     usrcreated)
+                    );
+          }
+          int affectedRows = await connection.ExecuteAsync("UPDATE users SET usr_pwd=@usr_pwd WHERE usr_name=@usr_name", SqlParams);
+//         return Ok(new { message = "Sikeres regisztráció!", emtpy = (object?)null });
+          return Ok(new {  affectedRows, usrid });
         }
-        catch (MySqlException ex) when (ex.Number == 1062)
+        catch (MySqlException ex) 
         {
-          //return Conflict(new { error = "Ez a felhasználónév már foglalt!" });
-          return Unauthorized(new { error = $"Ez a felhasználónév már foglalt!", emtpy = (object?)null });
+          Log($"HIBA: {ex.Message}");
+          //return BadRequest(new { error = ex.Message });
+          return BadRequest(new { error =  ex.Message, emtpy = (object?)null });
         }
-      }
+      } // end Userregister ------------------------------------------------
+      // START USERLOGIN
       if (Imatch(request.QueryKey, "USER_LOGIN"))
       {
+        Log("USER_LOGIN");
+        // elolekerdezes, hogy meglegyen az usr_name,hez tartozo usr_cretetime
+        string? keresettNev = SqlParams.Get<object>("@usr_name")?.ToString();
+        var (nev, datum) = await GetUsrCreated(keresettNev ?? "");
+        if (nev == null || datum == null)
+            return Unauthorized(new { error = "Hibás felhasználónév vagy jelszó", emtpy = (object?)null });
+        usr_created = datum ;
+        usr_name = nev;
+        SqlParams.Add("@usr_created", usr_created);
+        //  Log(SqlParams.Get<string>("usr_name"));
+        //  Log($"usr_created: {SqlParams.Get<DateTime?>("@usr_created")}");
+        Log();
+
+        if (SqlParams.ParameterNames.Contains("plainpwd")
+           && SqlParams.Get<string>("@plainpwd") is string plainpwd
+           && !string.IsNullOrWhiteSpace(plainpwd))
+        {
+          Log();
+          SqlParams.Add("@usr_pwd", Pwdgen(usr_name, plainpwd, usr_created));
+        }
+
         var userRow = await connection.QueryFirstOrDefaultAsync(queryDef.Sql, SqlParams);
         if (userRow == null)
         {
           return Unauthorized(new { error = "Hibás felhasználónév és /vagy jelszó", emtpy = (object?)null });
         }
-        
+        /*
+      var PreUserRow = await connection.QueryFirstOrDefaultAsync(
+         "SELECT usr_created FROM users where usr_name=@usr_name LIMIT 1", SqlParams);
+      if (PreUserRow == null)
+      { return Unauthorized(new { error = "Hibás felhasználónév vagy jelszó", emtpy = (object?)null }); }
+      else
+      {
+        var PreDict = (IDictionary<string, object>)PreUserRow;
+        DateTime createdDate = Convert.ToDateTime(PreDict["usr_created"]);
+        usr_created = createdDate.ToString("yyyy-MM-dd HH:mm:ss");
+        SqlParams.Add("@usr_created", usr_created);
+      }
+      */
         var dict = (IDictionary<string, object>)userRow;
         string usr_id = dict["usr_id"].ToString()!;
-        string usr_name = dict["usr_name"].ToString()!;
+        usr_name = dict["usr_name"].ToString()!;
         string usr_longname = dict["usr_longname"]?.ToString() ?? string.Empty;
         int usr_rank = Convert.ToInt32(dict["usr_rank"]);
         int usr_expire = Convert.ToInt32(dict["usr_expire"]);
-        int usr_shop_id = Program.SHOP_ID ?? 1; //ennek majd ereteket adni kulso parameterbol
-        string token = GenerateJwtToken(usr_id, usr_name, usr_longname, usr_rank, usr_expire,usr_shop_id);
+        int usr_shop_id = (dict["usr_shop_id"] == null
+                        || dict["usr_shop_id"] == DBNull.Value)
+                        ? 1 : Convert.ToInt32(dict["usr_shop_id"]);
+        string token = GenerateJwtToken(usr_id, usr_name, usr_longname, usr_rank, usr_expire, usr_shop_id);
         Console.WriteLine($"Sikeres belépés: {usr_name} (Rank: {usr_rank})");
-        return Ok(new
-        {
-          token,
-          user = new
-          {
-            token_usr_id = usr_id,
-            token_usr_name = usr_name,
-            token_usr_rank = usr_rank,
-            token_usr_longname = usr_longname,
-            token_usr_expire = usr_expire,
-            token_usr_shop_id = usr_shop_id
-          }
-        }
-               );
-      }
+        return Ok
+          (new
+            {
+            token,
+            user = new
+              {
+              token_usr_id = usr_id,
+              token_usr_name = usr_name,
+              token_usr_rank = usr_rank,
+              token_usr_longname = usr_longname,
+              token_usr_expire = usr_expire,
+              token_usr_shop_id = usr_shop_id
+              }
+            }
+          );
+      } // end USER_LOGIN
 
+
+
+      // Paraméterek beszúrása a JWT toknből,
+      // ha van token. Ha nincs akor userrank 0
+      InjectTokenParameters(SqlParams, currentUserRank);
       // --- Lekérdezések és módosítások futtatása (most már a USER_LOGIN-on kívül!) ---
-      Console.WriteLine(queryDef.Sql);
+      Console.WriteLine(218);
+
       foreach (var paramName in SqlParams.ParameterNames)
       {
         var value = SqlParams.Get<object>(paramName);
@@ -185,7 +257,7 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
         var rows = await connection.QueryAsync(queryDef.Sql, SqlParams);
         return Ok(rows);
       }
-          
+
       if (trimmedSql.StartsWith("INSERT", StringComparison.OrdinalIgnoreCase))
       {
         var cleanSql = queryDef.Sql.TrimEnd().TrimEnd(';');
@@ -194,12 +266,12 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
         Console.WriteLine($" insert affected = {lastInsertId} ");
         return Ok(new { affectedRows = lastInsertId > 0 ? 1 : 0, lastInsertId });
       }
-      else
-      
+      else //UPDATE or DELETE
+
       {
         int affectedRows = await connection.ExecuteAsync(queryDef.Sql, SqlParams);
         Console.WriteLine($" update affected = {affectedRows} ");
-      //  return Ok(new { affectedRows,  lastInsertId = 0  });
+        //  return Ok(new { affectedRows,  lastInsertId = 0  });
         return Ok(new { affectedRows, lastInsertId = (long?)null });
       }
     } //end Try
@@ -212,7 +284,7 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
   }
   //---------------------------
   // Valódi, aktuális rang lekérése az adatbázisból a JWT tokenben lévő UserId alapján
-  private async Task<int> GetCurrentUserRankFromDbAsync()
+  private async Task<int> GetRank()
   {
     var userIdStr = User.FindFirst("token_usr_id")?.Value;
     if (!long.TryParse(userIdStr, out long usr_id))
@@ -223,6 +295,26 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
     const string sql = "SELECT usr_rank FROM users WHERE usr_id = @UserId LIMIT 1;";
     int? dbRank = await connection.QueryFirstOrDefaultAsync<int?>(sql, new { UserId = usr_id });
     return dbRank ?? 0;
+  }
+
+  private async Task<(string? UsrName, DateTime? UsrCreated)> GetUsrCreated(string username = "")
+  {
+    try
+    {
+       if (string.IsNullOrWhiteSpace(username)) return (null, null);
+       await using var connection = new MySqlConnection(connectionString);
+       const string sql = "SELECT usr_name,usr_created FROM users WHERE usr_name = @UserNam_ LIMIT 1;";
+       var sor = await connection.QueryFirstOrDefaultAsync<dynamic?>(sql, new { UserNam_ = username });
+       if (sor == null) return (null, null);
+ //     Log($"nev {sor.usr_name}");
+ //     Log($"dat {sor.usr_created}");
+      return ((string?)sor.usr_name, (DateTime?)sor.usr_created);
+    }
+    catch (Exception ex)
+    {
+      Log($" hiba: {ex.Message}");
+      return (null, null);
+    }
   }
 
   // Fenntartott token paraméterek automatikus injektálása
@@ -239,12 +331,12 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
     dynPars.Add("@token_usr_longname", usr_longname);
 
     dynPars.Add("@token_usr_rank", verifiedUserRank);
- 
+
     var expireStr = User.FindFirst("token_usr_expire")?.Value;
     int usr_expire = int.TryParse(expireStr, out int parsedExpire) ? parsedExpire : 0;
     dynPars.Add("@token_usr_expire", usr_expire);
 
-    var shopidStr= User.FindFirst("token_usr_shop_id")?.Value;
+    var shopidStr = User.FindFirst("token_usr_shop_id")?.Value;
     int usr_shop_id = int.TryParse(shopidStr, out int parsedShopid) ? parsedShopid : 1;
     dynPars.Add("@token_usr_shop_id", usr_shop_id);
   }
@@ -271,12 +363,15 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
     );
     return new JwtSecurityTokenHandler().WriteToken(token);
   }
-  
-  private static string Pwdgen(string plainpwd, string salt)
+
+  private string Pwdgen(string? usrname, string? plainpwd,DateTime? usrcreated)
   {
-    byte[] inputBytes = Encoding.UTF8.GetBytes(salt + plainpwd);
-    string hash = Convert.ToHexString(SHA256.HashData(inputBytes)).ToLowerInvariant();
- 
+    usrname ??= "ures";
+    plainpwd ??= plainpwd ;
+    usrcreated ??= DateTime.MinValue;
+    byte[] inputBytes = Encoding.UTF8.GetBytes(usrname.ToLower()+plainpwd +usrcreated.Value.ToString("yyyyMMMMddHHmmss")+SALT);
+    string hash = Convert.ToHexString(SHA256.HashData(inputBytes));
+
     return (hash);
   }
 }

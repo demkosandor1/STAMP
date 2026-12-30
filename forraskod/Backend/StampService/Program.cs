@@ -13,7 +13,7 @@ namespace StampService;
 public class Program
 {
   public static string SALT { get; private set; } = string.Empty;
-  public static int? SHOP_ID { get; private set; } = 1;
+//  public static int? @SHOP_ID { get; private set; } = 1;
   public static void Main(string[] args)
   {
     try
@@ -28,8 +28,8 @@ public class Program
       // Add services to the container.
       builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
       builder.Services.AddProblemDetails();
-      SHOP_ID = builder.Configuration.GetValue<int>("SHOP_ID:SHOP_ID"); ;
-      Console.WriteLine($" SHOP_ID= {SHOP_ID}");
+      //@SHOP_ID = builder.Configuration.GetValue<int>("@SHOP_ID"); ;
+      //Console.WriteLine($" @SHOP_ID= {@SHOP_ID}");
 
       builder.Services.AddControllers();
       builder.Services.AddEndpointsApiExplorer();
@@ -38,7 +38,8 @@ public class Program
 
       // JWT Hitelesítés regisztrálása
       var jwtKey = builder.Configuration["Jwt:Key"]!;
-      SALT = jwtKey;
+      SALT = builder.Configuration["SALT"]!;
+      // Console.WriteLine(SALT);
       builder.Services.AddCors(options =>
       {
         options.AddPolicy("AllowLocalAndDev", policy =>
@@ -90,7 +91,7 @@ public class Program
         options.RoutePrefix = string.Empty; // Serves Swagger UI at https://localhost:7231/
       });
  
-      Console.WriteLine($"hello from program.cs SHOP_ID={SHOP_ID}");
+      Console.WriteLine($"hello from program.cs ");
       app.UseExceptionHandler();
       // app.UseHttpsRedirection(); 
       

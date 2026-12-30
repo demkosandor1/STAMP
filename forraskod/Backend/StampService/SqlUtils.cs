@@ -3,14 +3,21 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Text;
+using System;
 using System.Text.Json;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+using System.Runtime.CompilerServices;
 
 namespace StampService;
 
 public partial class SqlMain : ControllerBase
 {
+  static void Log(string uzenet = "", [CallerLineNumber] int sorszam = 0)
+  {
+    Console.WriteLine($"[{sorszam}. sor]: {uzenet}");
+  }
   public static object? ConvertJsonValue(object? value)
   {
     // Console.WriteLine($"Value:{value} from convertJson");
@@ -41,7 +48,31 @@ public partial class SqlMain : ControllerBase
       //Console.Writeline(QuerKey + " ");
       return queryKey.ToUpperInvariant() switch
       {
-
+        "EVENT_LIST" => new QueryDefinition
+        {
+          Sql = """
+          -- SET @evn_id=0;
+          -- SET @hid=0;
+          -- SET @clid=1;
+          SELECT * FROM events;
+          SELECT evn_id as'ID',evn_date AS'Dátum',c.cli_name AS 'Ügyfél',i.item_name AS 'Jármű',
+          s.srv_name AS 'Szolgáltatás',w.wrk_name as 'Szerelő',
+          evn_comment AS 'Megjegyzés',
+          evn_hidden
+          FROM events e 
+          INNER JOIN clients  c ON e.evn_cli_id  = c.cli_id 
+          INNER JOIN item     i ON e.evn_item_id    = i.item_id
+          INNER JOIN services s ON evn_srv_id    = s.SRV_ID 
+          INNER JOIN workers  w ON EVN_WRK_ID     =w.wrk_id
+          -- WHERE evn_hidden <= 0 
+          WHERE (IFNULL(@clid,-1)<=0 OR ifnull(@clid,0)= e.evn_cli_id)
+          AND   (IFNULL(@evn_id,0)=0  OR IFNULL(@evn_id,0)=e.evn_id)
+          AND   (IFNULL(@hid,-1)>= ifnull(evn_hidden,0))
+          ORDER BY EVN_DATE
+          -- end script
+          """,
+          MinRank = 1
+        },
         "CLIENT_TAGS_SELECT" => new QueryDefinition
         {
           Sql = """
@@ -213,7 +244,10 @@ public partial class SqlMain : ControllerBase
           Sql = "INSERT INTO users (usr_shop_id,usr_rank,usr_name,usr_email,usr_longname," +
                 "usr_phone,usr_pwd,usr_expire,usr_pwd_reminder,usr_comment,usr_hidden)" +
                 " VALUES (1,0,@usr_name,@usr_email,@usr_longname," +
-                "@usr_phone,@usr_pwd,usr_expire,@usr_pwd_reminder,@usr_comment,0)",
+                "@usr_phone,@usr_pwd,usr_expire,@usr_pwd_reminder,@usr_comment,0); "+
+              //  "SELECT LAST_INSERT_ID(); "
+                "SELECT usr_id,usr_created FROM users WHERE usr_id=LAST_INSERT_ID() LIMIT 1; "  
+                ,
           MinRank = 0
         },
         // BIZTONSÁGOS: Csak a saját jelszavát tudja módosítani a tokenből vett @CurrentUserId alapján!
@@ -240,8 +274,7 @@ public partial class SqlMain : ControllerBase
 //        _ => new QueryDefinition
 //        {
 //          Sql = "SELECT 1 AS `Ismerelen lekérdezés`",
- //         MinRank = 0
- //       }
+ //         MinRank = 32
       };
     }
   }
