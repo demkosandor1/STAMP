@@ -369,7 +369,7 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
     usrname ??= "ures";
     plainpwd ??= plainpwd ;
     usrcreated ??= DateTime.MinValue;
-    byte[] inputBytes = Encoding.UTF8.GetBytes(usrname.ToLower()+plainpwd +usrcreated.Value.ToString("yyyyMMMMddHHmmss")+SALT);
+    byte[] inputBytes = Encoding.UTF8.GetBytes(usrname.ToLower()+plainpwd +usrcreated.Value.ToString("yyyyMMddHHmmss")+SALT);
     string hash = Convert.ToHexString(SHA256.HashData(inputBytes));
 
     return (hash);
