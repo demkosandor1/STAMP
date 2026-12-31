@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STAMP - Beállítások</title>
+    <link rel="stylesheet" href="./css/table.css">
+    <script src="./js/stampUtils.js" defer></script>
+    <script src="./js/settings.js" defer></script>
+</head>
+<body>
+
+    <header>
+        <h1>STAMP - Barcika Autoszerviz Kft.</h1>
+        <a href="./dashboard.html">Vissza a dashboardra</a>
+    </header>
+
+    <main class="settings-container">
+
+        <h2>Címkék kezelése</h2>
+
+        <div class="search-container">
+
+            <input type="search" id="searchInput"
+                   placeholder="Keresés név vagy azonosító alapján...">
+
+            <button type="button" id="newLabelButton">
+                + Új címke
+            </button>
+
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Azonosító</th>
+                        <th>Címke neve</th>
+                        <th>Kategória</th>
+                        <th>Sorrend</th>
+                        <th>Adattípus</th>
+                        <th>Értékhossz</th>
+                        <th>Kijelölés</th>
+                    </tr>
+                </thead>
+
+                <tbody id="labelsTable"></tbody>
+            </table>
+        </div>
+
+        <div class="actions">
+            <button type="button" id="editButton" hidden>
+                Módosítás
+            </button>
+        </div>
+        <section id="labelPanel" hidden>
+
+            <h2 id="labelPanelTitle"></h2>
+
+            <form id="labelForm">
+
+                <div class="input-group">
+                    <label for="labelName">Címke neve</label>
+                    <input type="text" id="labelName" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="labelTable">Kategória</label>
+                    <select id="labelTable">
+                        <option value="ctag">Ügyfél</option>
+                        <option value="itag">Jármű</option>
+                        <option value="stag">Üzlet</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="labelOrder">Megjelenítési sorrend</label>
+                    <input type="number" id="labelOrder">
+                </div>
+
+                <div class="input-group">
+                    <label for="labelValueType">Adattípus</label>
+                    <select id="labelValueType">
+                        <option value="C">Szöveg</option>
+                        <option value="N">Szám</option>
+                        <option value="D">Dátum</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="labelValueLength">Értékhossz / pontosság</label>
+                    <input type="number" id="labelValueLength" step="0.01" required>
+                </div>
+
+                <div class="actions">
+
+                    <button type="button" id="labelDeleteButton" hidden>
+                        Törlés
+                    </button>
+
+                    <button type="button" id="labelCancelButton">
+                        Mégse
+                    </button>
+
+                    <button type="submit" id="labelSaveButton">
+                        Mentés
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+        <p id="message" aria-live="polite"></p>
+
+    </main>
+
+    <footer>
+        <p>STAMP</p>
+    </footer>
+
+</body>
+</html>

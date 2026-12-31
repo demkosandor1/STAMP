@@ -47,7 +47,8 @@ header a:hover {
 .workers-container,
 .products-container
 .events-container,
-.services-container {
+.services-container,
+.settings-container {
     width: 90%;
     max-width: 1000px;
     margin: 30px auto;
@@ -69,7 +70,8 @@ header a:hover {
 #newWorkerButton,
 #newItemButton,
 #newEventButton,
-#newServiceButton {
+#newServiceButton,
+#newLabelButton {
     background-color: #2563eb;
     color: white;
     padding: 12px 24px;
@@ -82,7 +84,8 @@ header a:hover {
 #newWorkerButton:hover,
 #newItemButton:hover,
 #newEventButton:hover,
-#newServiceButton:hover {
+#newServiceButton:hover,
+#newLabelButton:hover {
     background-color: #1d4ed8;
 }
 
@@ -169,7 +172,8 @@ input[type="radio"] {
 #rankPanel,
 #workerPanel,
 #eventPanel,
-#servicePanel {
+#servicePanel,
+#labelPanel {
     background-color: white;
     padding: 25px;
     margin-top: 20px;
@@ -213,7 +217,8 @@ input[type="radio"] {
 
 #workerForm .input-group,
 #eventForm .input-group,
-#serviceForm .input-group {
+#serviceForm .input-group,
+#labelForm .input-group {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -222,7 +227,8 @@ input[type="radio"] {
 
 #workerForm label,
 #eventForm label,
-#serviceForm label {
+#serviceForm label,
+#labelForm label {
     font-weight: bold;
 }
 
@@ -231,7 +237,9 @@ input[type="radio"] {
 #eventForm input,
 #eventForm textarea,
 #eventForm select,
-#serviceForm input {
+#serviceForm input,
+#labelForm input,
+#labelForm select {
     width: 100%;
     padding: 12px;
     font-size: 16px;
@@ -245,7 +253,9 @@ input[type="radio"] {
 #eventForm input:focus,
 #eventForm textarea:focus,
 #eventForm select:focus,
-#serviceForm input:focus {
+#serviceForm input:focus,
+#labelForm input:focus,
+#labelForm select:focus {
     outline: 2px solid #2563eb;
 }
 
@@ -256,7 +266,8 @@ input[type="radio"] {
 
 #workerForm button,
 #eventForm button,
-#serviceForm button {
+#serviceForm button,
+#labelForm button {
     padding: 12px 24px;
     border: none;
     border-radius: 8px;
@@ -267,7 +278,8 @@ input[type="radio"] {
 
 #workerSaveButton,
 #eventSaveButton,
-#serviceSaveButton {
+#serviceSaveButton,
+#labelSaveButton {
     background-color: #2563eb;
 }
 
@@ -278,7 +290,8 @@ input[type="radio"] {
 
 #workerCancelButton,
 #eventCancelButton,
-#serviceCancelButton {
+#serviceCancelButton,
+#labelCancelButton {
     background-color: #475569;
 }
 
@@ -290,7 +303,8 @@ input[type="radio"] {
 
 #workerDeleteButton,
 #eventDeleteButton,
-#serviceDeleteButton {
+#serviceDeleteButton,
+#labelDeleteButton {
     background-color: #dc2626;
 }
 
@@ -306,7 +320,8 @@ input[type="radio"] {
 
 #workerForm .actions button,
 #eventForm .actions button,
-#serviceForm .actions button {
+#serviceForm .actions button,
+#labelForm .actions button {
     flex: 1;
 }
 
