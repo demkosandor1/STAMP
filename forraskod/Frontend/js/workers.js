@@ -23,10 +23,11 @@ function loadWorkers() {
 
         row.cells[0].textContent = worker.wrk_id;
         row.cells[1].textContent = worker.wrk_name;
-        row.cells[2].textContent = worker.wrk_job_title;
+        row.cells[2].textContent = worker.wrk_job_title ?? "";
 
         row.querySelector("input").value = worker.wrk_id;
         row.querySelector("input").setAttribute("aria-label", worker.wrk_name);
+        row.cells[3].hidden = !canRename;
 
         workersTable.appendChild(row);
 
@@ -39,9 +40,8 @@ workersTable.addEventListener("change", function () {
         'input[name="selectedWorker"]:checked'
     );
 
-    if (selectedWorker !== null) {
+    if (selectedWorker !== null && canRename) {
         editButton.hidden = false;
-        closeWorkerPanel();
     } else {
         editButton.hidden = true;
     }
@@ -69,6 +69,7 @@ searchInput.addEventListener("input", function () {
             const radio = row.querySelector("input");
 
             if (radio.checked) {
+                closeWorkerPanel();
                 radio.checked = false;
                 editButton.hidden = true;
             }
@@ -94,7 +95,13 @@ const workerDeleteButton = document.getElementById("workerDeleteButton");
 
 let editingWorkerId = null;
 
+// Jogosultságok alkalmazása
+newWorkerButton.hidden = !canCreate;
+document.querySelector("thead th:last-child").hidden = !canRename;
+
 newWorkerButton.addEventListener("click", function () {
+
+    if (!canCreate) return;
 
     editingWorkerId = null;
 
@@ -116,9 +123,16 @@ newWorkerButton.addEventListener("click", function () {
 
     editButton.hidden = true;
 
+    workerPanel.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
 });
 
 editButton.addEventListener("click", function () {
+
+    if (!canRename) return;
 
     const selectedRadio = document.querySelector(
         'input[name="selectedWorker"]:checked'
@@ -128,23 +142,28 @@ editButton.addEventListener("click", function () {
         return;
     }
 
-    const worker = workers.find(function (worker) {
-        return worker.wrk_id === Number(selectedRadio.value);
+    const worker = workers.find(function (w) {
+        return Number(w.wrk_id) === Number(selectedRadio.value);
     });
 
     if (worker) {
 
-        editingWorkerId = worker.wrk_id;
+        editingWorkerId = Number(worker.wrk_id);
 
-        workerName.value = worker.wrk_name;
+        workerName.value = worker.wrk_name ?? "";
         workerJobTitle.value = worker.wrk_job_title ?? "";
         workerComment.value = worker.wrk_comment ?? "";
 
         workerPanelTitle.textContent = "Munkatárs adatainak módosítása";
         workerSaveButton.textContent = "Mentés";
 
-        workerDeleteButton.hidden = false;
+        workerDeleteButton.hidden = !canDelete;
         workerPanel.hidden = false;
+
+        workerPanel.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
 
     }
 
@@ -166,38 +185,28 @@ workerCancelButton.addEventListener("click", function () {
 
 const message = document.getElementById("message");
 
-const apiUrl = `${Stamp.getBaseUrl()}/Workers`;
-
 newWorkerButton.disabled = true;
 
 async function getWorkers() {
 
+    if (!canViewWorkers) {
+        Stamp.showMessage("Nincs jogosultságod az adatok megtekintéséhez!", true);
+        return;
+    }
+
     try {
 
-        const response = await fetch(apiUrl, {
-            method: "GET"
-        });
+        const data = await Stamp.sendQuery("WORKER_LIST", []);
+        workers = Array.isArray(data) ? data : [];
 
-        if (response.ok) {
+        loadWorkers();
 
-            workers = await response.json();
-
-            loadWorkers();
-
-            editButton.hidden = true;
-            newWorkerButton.disabled = false;
-
-        } else {
-
-            message.textContent = "Sikertelen adatlekérés!";
-            message.style.color = "red";
-
-        }
+        editButton.hidden = true;
+        newWorkerButton.disabled = false;
 
     } catch (error) {
 
-        message.textContent = "Nem sikerült kapcsolódni a szerverhez!";
-        message.style.color = "red";
+        Stamp.showMessage(error.message || "Sikertelen adatlekérés!", true);
         console.error(error);
 
     }
@@ -205,7 +214,7 @@ async function getWorkers() {
 
 getWorkers();
 
-//Űrlap (New/edit)
+// Űrlap (New/edit)
 workerForm.addEventListener("submit", async function (event) {
 
     event.preventDefault();
@@ -214,63 +223,31 @@ workerForm.addEventListener("submit", async function (event) {
         return;
     }
 
-    const workerData = {
-        wrk_name: workerName.value.trim(),
-        wrk_job_title: workerJobTitle.value.trim(),
-        wrk_comment: workerComment.value.trim()
-    };
+    const targetId = editingWorkerId === null ? 0 : Number(editingWorkerId);
 
-    const jsonData = JSON.stringify(workerData);
-
-    let method;
-    let requestUrl;
-
-    if (editingWorkerId === null) {
-
-        method = "POST";
-        requestUrl = apiUrl;
-
-    } else {
-
-        method = "PUT";
-        requestUrl = apiUrl + "/" + editingWorkerId;
-
-    }
+    const parameters = [
+        { name: "@wrk_id",        value: targetId },
+        { name: "@wrk_name",      value: workerName.value.trim() },
+        { name: "@wrk_job_title", value: workerJobTitle.value.trim() },
+        { name: "@wrk_comment",   value: workerComment.value.trim() }
+    ];
 
     workerSaveButton.disabled = true;
 
     try {
 
-        const response = await fetch(requestUrl, {
-            method: method,
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: jsonData
-        });
+        await Stamp.sendQuery("WORKER_SET", parameters);
 
-        if (response.ok) {
+        Stamp.showMessage("Sikeres mentés!");
 
-            message.textContent = "Sikeres mentés!";
-            message.style.color = "green";
+        closeWorkerPanel();
+        searchInput.value = "";
 
-            closeWorkerPanel();
-
-            searchInput.value = "";
-
-            await getWorkers();
-
-        } else {
-
-            message.textContent = "Sikertelen mentés!";
-            message.style.color = "red";
-
-        }
+        await getWorkers();
 
     } catch (error) {
 
-        message.textContent = "Nem sikerült kapcsolódni a szerverhez!";
-        message.style.color = "red";
+        Stamp.showMessage(error.message || "Sikertelen mentés!", true);
         console.error(error);
 
     } finally {
@@ -283,7 +260,7 @@ workerForm.addEventListener("submit", async function (event) {
 
 workerDeleteButton.addEventListener("click", async function () {
 
-    if (editingWorkerId === null || workerSaveButton.disabled) {
+    if (editingWorkerId === null || workerSaveButton.disabled || !canDelete) {
         return;
     }
 
@@ -295,39 +272,25 @@ workerDeleteButton.addEventListener("click", async function () {
         return;
     }
 
-    const deleteUrl = apiUrl + "/" + editingWorkerId;
-
     workerDeleteButton.disabled = true;
     workerSaveButton.disabled = true;
 
     try {
 
-        const response = await fetch(deleteUrl, {
-            method: "DELETE"
-        });
+        await Stamp.sendQuery("WORKER_DELETE", [
+            { name: "@wrk_id", value: Number(editingWorkerId) }
+        ]);
 
-        if (response.ok) {
+        Stamp.showMessage("Sikeres törlés!");
 
-            message.textContent = "Sikeres törlés!";
-            message.style.color = "green";
+        closeWorkerPanel();
+        searchInput.value = "";
 
-            closeWorkerPanel();
-
-            searchInput.value = "";
-
-            await getWorkers();
-
-        } else {
-
-            message.textContent = "Sikertelen törlés!";
-            message.style.color = "red";
-
-        }
+        await getWorkers();
 
     } catch (error) {
 
-        message.textContent = "Nem sikerült kapcsolódni a szerverhez!";
-        message.style.color = "red";
+        Stamp.showMessage(error.message || "Sikertelen törlés!", true);
         console.error(error);
 
     } finally {

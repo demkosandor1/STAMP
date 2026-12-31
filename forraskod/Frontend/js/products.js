@@ -2,12 +2,9 @@ const token = sessionStorage.getItem("token");
 const userId       = Stamp.getToken("userId");
 const userName     = Stamp.getToken("userName");
 const userLongName = Stamp.getToken("userLongname");
-const userRank     = Number(Stamp.getToken("userRank"));
+//const userRank     = Number(Stamp.getToken("userRank"));
 
 // Jogosultságok
-const canViewItems  = userRank >= 1;
-const canCreateItem = userRank >= 2;
-const canRenameItem = userRank >= 4;
 
 // Üres tömbök létrehozása a táblázathoz és az ügyfélválasztóhoz
 let items = [];
@@ -24,77 +21,26 @@ const editPanelTitle = document.getElementById("editPanelTitle");
 const nameSaveButton = document.getElementById("nameSaveButton");
 let editingItemId = null;
 
-let popupTimer = null;
 
-// Saját felugró ablak (modal), ami 3 mp után magától eltűnik
-function showMessage(text, isError = false) {
-    let overlay = document.getElementById("customPopupOverlay");
 
-    if (!overlay) {
-        overlay = document.createElement("div");
-        overlay.id = "customPopupOverlay";
-        Object.assign(overlay.style, {
-            position: "fixed",
-            top: "0",
-            left: "0",
-            width: "100%",
-            height: "100%",
-            backgroundColor: "rgba(0, 0, 0, 0.35)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: "9999"
-        });
-
-        const box = document.createElement("div");
-        box.id = "customPopupBox";
-        Object.assign(box.style, {
-            backgroundColor: "#fff",
-            padding: "20px 32px",
-            borderRadius: "8px",
-            boxShadow: "0 4px 16px rgba(0, 0, 0, 0.25)",
-            fontSize: "16px",
-            fontWeight: "bold",
-            textAlign: "center",
-            maxWidth: "400px"
-        });
-
-        overlay.appendChild(box);
-        document.body.appendChild(overlay);
-    }
-
-    const box = document.getElementById("customPopupBox");
-    box.textContent = text;
-    box.style.color = isError ? "#c0392b" : "#27ae60";
-    box.style.border = isError ? "2px solid #c0392b" : "2px solid #27ae60";
-    overlay.style.display = "flex";
-
-    if (popupTimer) {
-        clearTimeout(popupTimer);
-    }
-
-    popupTimer = setTimeout(() => {
-        overlay.style.display = "none";
-    }, 3000);
-}
 
 // Vendég és letiltott nem láthat semmit
-if (!canViewItems) {
+if (!canView) {
     const mainContainer = document.querySelector(".products-container");
     if (mainContainer) {
         mainContainer.innerHTML = '<h2>Nincs jogosultságod az oldal megtekintéséhez!</h2><p id="message" style="color: red;">Vendég vagy letiltott fiókkal ez a felület nem érhető el.</p>';
     }
 } else {
-    if (!canCreateItem && newItemButton) {
+    if (!canCreate && newItemButton) {
         newItemButton.hidden = true;
     }
-    if (!canRenameItem && editButton) {
+    if (!canRename && editButton) {
         editButton.textContent = "Megtekintés";
     }
 
     // Új termék gomb
     newItemButton.addEventListener("click", function () {
-        if (!canCreateItem) return;
+        if (!canCreate) return;
 
         editingItemId = null;
         editForm.reset();
@@ -122,7 +68,7 @@ if (!canViewItems) {
         itemsTable.querySelectorAll("tr").forEach(function (row) {
             const radio = row.querySelector("input");
             const renameButton = row.querySelector(".renameButton");
-            renameButton.hidden = !(radio.checked && canRenameItem);
+            renameButton.hidden = !(radio.checked && canRename);
         });
         closeNamePanel();
     });
@@ -172,15 +118,15 @@ if (!canViewItems) {
         const nameToSave = itemName.value.trim();
 
         if (!nameToSave ) return;
-        if (idToSave === 0 && !canCreateItem) return;
-        if (idToSave > 0 && !canRenameItem) return;
+        if (idToSave === 0 && !canCreate) return;
+        if (idToSave > 0 && !canRename) return;
         await getItems({ item_id: idToSave, item_name: nameToSave });
     });
     // Ügyfelek és termékek betöltése oldalbetöltéskor
     getItems()
 }// Termékek lekérése / mentése a backendről
 async function getItems(params) {
-    if (!canViewItems) return;
+    if (!canView) return;
 
     let requestData;
     const isSetOperation = params && params !== 0 && Object.keys(params).length > 0;
@@ -227,7 +173,7 @@ async function getItems(params) {
                         window.location.href = `./product_tags.html?id=${createdItem.item_id}&name=${encodeURIComponent(createdItem.item_name)}&mode=new`;
                     }
                 } else {
-                    showMessage("Termék sikeresen módosítva!");
+                  Stamp.showMessage("Termék sikeresen módosítva!");
                 }
             } else {
                 items = JSON.parse(responseText);
@@ -237,20 +183,20 @@ async function getItems(params) {
             console.error("Szerver hiba:", response.status, responseText);
             const lowerText = responseText.toLowerCase();
             if (lowerText.includes("duplicate") || lowerText.includes("1062")) {
-                showMessage("Hiba: Már létezik ilyen nevű jármű!", true);
+                Stamp.showMessage("Hiba: Már létezik ilyen nevű jármű!", true);
             } else {
                 if (response.status === 409) {
-                    showMessage("Már létezik ilyen nevű jármű!", true);
+                    Stamp.showMessage("Már létezik ilyen nevű jármű!", true);
                 } else if (response.status >= 500) {
-                    showMessage("Szerveroldali hiba történt!", true);
+                    Stamp.showMessage("Szerveroldali hiba történt!", true);
                 } else {
-                showMessage("Sikertelen művelet!", true);
+                Stamp.showMessage("Sikertelen művelet!", true);
                 }
             }
         }
     } catch (error) {
         console.error("Kapcsolódási hiba:", error.message || error);
-        showMessage("Kapcsolódási hiba történt!", true);
+        Stamp.showMessage("Kapcsolódási hiba történt!", true);
     }
 }
 
@@ -278,7 +224,7 @@ function loadItems() {
 
         // Módosítás gomb
         renameButton.addEventListener("click", function () {
-            if (!canRenameItem) return;
+            if (!canRename) return;
 
             editingItemId = Number(item.item_id);
             itemName.value = item.item_name;

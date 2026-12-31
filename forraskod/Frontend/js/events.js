@@ -1,10 +1,10 @@
 // Felhasználó jogosultsága
-const userRank = Number(Stamp.getToken("userRank"));
+//const userRank = Number(Stamp.getToken("userRank"));
 
-const canViewEvents = userRank >= 1;
-const canCreateEvent = userRank >= 2;
-const canEditEvent = userRank >= 4;
-const canDeleteEvent = userRank >= 8;
+//const canView = userRank >= 1;
+//const canCreate = userRank >= 2;
+//const canEdit = userRank >= 4;
+//const canDelete = userRank >= 8;
 
 // Üres tömb létrehozása
 let events = [];
@@ -36,23 +36,21 @@ function loadEvents() {
             <td></td>
             <td></td>
             <td></td>
-            <td></td>
             <td>
                 <input type="radio" name="selectedEvent">
             </td>
         `;
 
         row.cells[0].textContent = event.evn_id;
-        row.cells[1].textContent = event.evn_date ?? "";
+        row.cells[1].textContent = (event.evn_date ?? "").slice(0, 10);
         row.cells[2].textContent = event.srv_name ?? event.evn_srv_id;
         row.cells[3].textContent = event.evn_measure ?? "";
-        row.cells[4].textContent = event.evn_unit ?? "";
-        row.cells[5].textContent = event.evn_price ?? "";
-        row.cells[6].textContent = event.evn_total ?? "";
+        row.cells[4].textContent = event.evn_price ?? "";
+        row.cells[5].textContent = event.evn_total ?? "";
 
         row.querySelector("input").value = event.evn_id;
 
-        row.cells[7].hidden = !canEditEvent;
+        row.cells[6].hidden = !canRename;
 
         eventsTable.appendChild(row);
 
@@ -60,19 +58,21 @@ function loadEvents() {
 }
 
 // Jogosultság szerinti megjelenítés
-newEventButton.hidden = !canCreateEvent;
+newEventButton.hidden = !canCreate;
 
-document.querySelector("thead th:last-child").hidden = !canEditEvent;
+document.querySelector("thead th:last-child").hidden = !canRename;
 
 // Kijelölés eseménykezelése
 
 eventsTable.addEventListener("change", function () {
 
+    closeEventPanel();
+
     const selectedEvent = document.querySelector(
         'input[name="selectedEvent"]:checked'
     );
 
-    editButton.hidden = !canEditEvent || selectedEvent === null;
+    editButton.hidden = !canRename || selectedEvent === null;
 
 });
 
@@ -138,10 +138,13 @@ let editingEventId = null;
 
 newEventButton.addEventListener("click", function () {
 
-    if (!canCreateEvent) return;
+    if (!canCreate) return;
 
     editingEventId = null;
     eventForm.reset();
+
+    // Mai dátum alapértelmezettként
+    eventDate.value = new Date().toISOString().slice(0, 10);
 
     eventPanelTitle.textContent = "Új esemény rögzítése";
     eventSaveButton.textContent = "Rögzítés";
@@ -193,11 +196,27 @@ function calculateTotal() {
 eventMeasure.addEventListener("input", calculateTotal);
 eventPrice.addEventListener("input", calculateTotal);
 
+// Szolgáltatás kiválasztásakor alapértelmezett értékek betöltése
+eventService.addEventListener("change", function () {
+
+    const selectedSrv = services.find(function (s) {
+        return Number(s.srv_id) === Number(eventService.value);
+    });
+
+    if (selectedSrv) {
+        eventMeasure.value = selectedSrv.srv_measure ?? 1;
+        eventUnit.value = selectedSrv.srv_unit ?? "";
+        eventPrice.value = selectedSrv.srv_price ?? 0;
+        calculateTotal();
+    }
+
+});
+
 // Módosítás gomb
 
 editButton.addEventListener("click", function () {
 
-    if (!canEditEvent) return;
+    if (!canRename) return;
 
     const selectedRadio = document.querySelector(
         'input[name="selectedEvent"]:checked'
@@ -211,7 +230,7 @@ editButton.addEventListener("click", function () {
 
     if (event) {
 
-        editingEventId = event.evn_id;
+        editingEventId = Number(event.evn_id);
 
         eventDate.value = (event.evn_date ?? "").slice(0, 10);
         eventService.value = event.evn_srv_id ?? "";
@@ -226,7 +245,7 @@ editButton.addEventListener("click", function () {
         eventPanelTitle.textContent = "Esemény módosítása";
         eventSaveButton.textContent = "Mentés";
 
-        eventDeleteButton.hidden = !canDeleteEvent;
+        eventDeleteButton.hidden = !canDelete;
         eventPanel.hidden = false;
 
         eventPanel.scrollIntoView({
@@ -277,36 +296,15 @@ function loadEventOptions() {
 
 }
 
-// Lekérdezések
-
-async function executeQuery(queryKey, parameters = []) {
-
-    const response = await fetch(`${Stamp.getBaseUrl()}/Users`, {
-        method: "POST",
-        headers: Stamp.getHeaders(),
-        body: JSON.stringify({
-            queryKey: queryKey,
-            parameters: parameters
-        })
-    });
-
-    if (!response.ok) {
-        throw new Error(`Szerverhiba: ${response.status}`);
-    }
-
-    const responseText = await response.text();
-
-    return responseText ? JSON.parse(responseText) : null;
-
-}
-
 //Események lekérdezése
 
 async function getEvents() {
 
-    events = await executeQuery("EVENT_LIST", [
+    const data = await Stamp.sendQuery("EVENT_LIST", [
         { name: "@evn_id", value: 0 }
     ]);
+
+    events = Array.isArray(data) ? data : [];
 
     loadEvents();
 
@@ -316,17 +314,15 @@ async function getEvents() {
 
 async function getEventOptions() {
 
-    services = await executeQuery("SERVICE_LIST", [
-        { name: "@srv_id", value: 0 }
+    const [srvData, itemData, wrkData] = await Promise.all([
+        Stamp.sendQuery("SERVICE_LIST", [{ name: "@srv_id", value: 0 }]),
+        Stamp.sendQuery("ITEM_LIST",    [{ name: "@item_id", value: 0 }]),
+        Stamp.sendQuery("WORKER_LIST",  [{ name: "@wrk_id", value: 0 }])
     ]);
 
-    items = await executeQuery("ITEM_LIST", [
-        { name: "@item_id", value: 0 }
-    ]);
-
-    workers = await executeQuery("WORKER_LIST", [
-        { name: "@wrk_id", value: 0 }
-    ]);
+    services = Array.isArray(srvData) ? srvData : [];
+    items    = Array.isArray(itemData) ? itemData : [];
+    workers  = Array.isArray(wrkData) ? wrkData : [];
 
     loadEventOptions();
 
@@ -340,39 +336,41 @@ eventForm.addEventListener("submit", async function (e) {
 
     const isNew = editingEventId === null;
 
-    if (isNew && !canCreateEvent) return;
-    if (!isNew && !canEditEvent) return;
+    if (isNew && !canCreate) return;
+    if (!isNew && !canRename) return;
+
+    // A kiválasztott járműhöz tartozó ügyfél (item_client_id) kikeresése, ha van
+    const selectedItem = items.find(i => Number(i.item_id) === Number(eventItem.value));
+    const clientId = selectedItem ? Number(selectedItem.item_client_id ?? 0) : null;
 
     const parameters = [
-        { name: "@evn_id", value: isNew ? 0 : editingEventId },
-        { name: "@evn_date", value: eventDate.value },
-//        { name: "@evn_cli_id", value: eventDate.value },
-        { name: "@evn_srv_id", value: Number(eventService.value) },
+        { name: "@evn_id",      value: isNew ? 0 : Number(editingEventId) },
+        { name: "@evn_date",    value: eventDate.value },
+        { name: "@evn_cli_id",  value: clientId },
+        { name: "@evn_srv_id",  value: Number(eventService.value) },
         { name: "@evn_item_id", value: eventItem.value ? Number(eventItem.value) : null },
-        { name: "@evn_wrk_id", value: eventWorker.value ? Number(eventWorker.value) : null },
+        { name: "@evn_wrk_id",  value: eventWorker.value ? Number(eventWorker.value) : null },
         { name: "@evn_measure", value: eventMeasure.value ? Number(eventMeasure.value) : null },
-        { name: "@evn_unit", value: eventUnit.value },
-        { name: "@evn_price", value: eventPrice.value ? Number(eventPrice.value) : null },
-        { name: "@evn_total", value: eventTotal.value ? Number(eventTotal.value) : null },
-        { name: "@evn_comment", value: eventComment.value }
+        { name: "@evn_unit",    value: eventUnit.value.trim() },
+        { name: "@evn_price",   value: eventPrice.value ? Number(eventPrice.value) : null },
+        { name: "@evn_total",   value: eventTotal.value ? Number(eventTotal.value) : null },
+        { name: "@evn_comment", value: eventComment.value.trim() }
     ];
 
     eventSaveButton.disabled = true;
 
     try {
 
-        await executeQuery("EVENT_SET", parameters);
+        await Stamp.sendQuery("EVENT_SET", parameters);
 
-        message.textContent = "Sikeres mentés!";
-        message.style.color = "green";
+        Stamp.showMessage("Sikeres mentés!");
 
         closeEventPanel();
         searchInput.value = "";
 
     } catch (error) {
 
-        message.textContent = "Sikertelen mentés!";
-        message.style.color = "red";
+        Stamp.showMessage(error.message || "Sikertelen mentés!", true);
         console.error(error);
 
         return;
@@ -386,7 +384,7 @@ eventForm.addEventListener("submit", async function (e) {
     try {
         await getEvents();
     } catch (error) {
-        message.textContent = "Mentés sikeres, de a lista frissítése sikertelen.";
+        Stamp.showMessage("Mentés sikeres, de a lista frissítése sikertelen.", true);
     }
 
 });
@@ -395,7 +393,7 @@ eventForm.addEventListener("submit", async function (e) {
 
 eventDeleteButton.addEventListener("click", async function () {
 
-    if (!canDeleteEvent || editingEventId === null) return;
+    if (!canDelete || editingEventId === null) return;
 
     if (!confirm("Biztosan törölni szeretnéd az eseményt?")) return;
 
@@ -404,21 +402,19 @@ eventDeleteButton.addEventListener("click", async function () {
 
     try {
 
-        await executeQuery("EVENT_HIDE", [
-            { name: "@evn_id", value: editingEventId },
+        await Stamp.sendQuery("EVENT_HIDE", [
+            { name: "@evn_id", value: Number(editingEventId) },
             { name: "@evn_hidden", value: 1 }
         ]);
 
-        message.textContent = "Sikeres törlés!";
-        message.style.color = "green";
+        Stamp.showMessage("Sikeres törlés!");
 
         closeEventPanel();
         searchInput.value = "";
 
     } catch (error) {
 
-        message.textContent = "Sikertelen törlés!";
-        message.style.color = "red";
+        Stamp.showMessage(error.message || "Sikertelen törlés!", true);
         console.error(error);
 
         return;
@@ -433,7 +429,7 @@ eventDeleteButton.addEventListener("click", async function () {
     try {
         await getEvents();
     } catch (error) {
-        message.textContent = "Törlés sikeres, de a lista frissítése sikertelen.";
+        Stamp.showMessage("Törlés sikeres, de a lista frissítése sikertelen.", true);
     }
 
 });
@@ -442,31 +438,28 @@ eventDeleteButton.addEventListener("click", async function () {
 
 async function initializeEvents() {
 
-    if (!canViewEvents) return;
+    if (!canView) return;
 
     try {
 
         await getEvents();
 
-        if (canCreateEvent || canEditEvent) {
+        if (canCreate || canRename) {
             await getEventOptions();
         }
 
     } catch (error) {
 
-        message.textContent = "Sikertelen adatlekérés!";
-        message.style.color = "red";
+        Stamp.showMessage(error.message || "Sikertelen adatlekérés!", true);
         console.error(error);
 
     }
 
 }
 
- initializeEvents();
+initializeEvents();
 
-if (!canViewEvents) {
+if (!canView) {
     document.querySelector(".events-container").innerHTML =
         "<h2>Nincs jogosultságod az oldal megtekintéséhez!</h2>";
 }
-
-//

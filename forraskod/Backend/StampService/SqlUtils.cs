@@ -51,6 +51,136 @@ public partial class SqlMain : ControllerBase
         "EVENT_LIST" => new QueryDefinition
         {
           Sql = """
+          SELECT e.evn_id, e.evn_date, e.evn_cli_id, e.evn_item_id, e.evn_srv_id, e.evn_wrk_id,
+                 e.evn_measure, e.evn_unit, e.evn_price, e.evn_total, e.evn_comment, e.evn_hidden,
+                 c.cli_name, i.item_name, s.srv_name, w.wrk_name
+          FROM events e
+          LEFT JOIN clients  c ON e.evn_cli_id  = c.cli_id
+          LEFT JOIN item     i ON e.evn_item_id = i.item_id
+          LEFT JOIN services s ON e.evn_srv_id  = s.srv_id
+          LEFT JOIN workers  w ON e.evn_wrk_id  = w.wrk_id
+          WHERE IFNULL(e.evn_hidden, 0) = 0
+            AND (IFNULL(@evn_id, 0) = 0 OR e.evn_id = @evn_id)
+          ORDER BY e.evn_date DESC, e.evn_id DESC;
+          """,
+          MinRank = 1
+        },
+        "EVENT_SET" => new QueryDefinition
+        {
+          Sql = """
+          INSERT INTO events (evn_shop_id, evn_date, evn_cli_id, evn_item_id, evn_srv_id, evn_wrk_id, 
+                              evn_measure, evn_unit, evn_price, evn_total, evn_comment, evn_hidden)
+          SELECT 1, @evn_date, @evn_cli_id, @evn_item_id, @evn_srv_id, @evn_wrk_id, 
+                 @evn_measure, @evn_unit, @evn_price, @evn_total, @evn_comment, 0
+          FROM DUAL WHERE @evn_id = 0;
+
+          SET @evn_last_id = IF(@evn_id = 0, LAST_INSERT_ID(), @evn_id);
+
+          UPDATE events
+          SET evn_date    = @evn_date,
+              evn_cli_id  = @evn_cli_id,
+              evn_item_id = @evn_item_id,
+              evn_srv_id  = @evn_srv_id,
+              evn_wrk_id  = @evn_wrk_id,
+              evn_measure = @evn_measure,
+              evn_unit    = @evn_unit,
+              evn_price   = @evn_price,
+              evn_total   = @evn_total,
+              evn_comment = @evn_comment
+          WHERE evn_id = @evn_last_id AND @evn_id > 0;
+
+          SELECT @evn_last_id AS lastInsertId;
+          """,
+          MinRank = 2
+        },
+        "EVENT_HIDE" => new QueryDefinition
+        {
+          Sql = "UPDATE events SET evn_hidden = @evn_hidden WHERE evn_id = @evn_id;",
+          MinRank = 8
+        },
+
+
+
+
+//---------        
+        // --- WORKERS (Munkatársak) ---
+        "WORKER_LIST" => new QueryDefinition
+        {
+          Sql = """
+          SELECT wrk_id, wrk_shop_id, wrk_name, wrk_job_title, wrk_hidden, wrk_comment 
+          FROM workers
+          WHERE wrk_shop_id = 1 AND wrk_hidden = 0
+          ORDER BY wrk_name ASC;
+          """,
+          MinRank = 1
+        },
+        "WORKER_SET" => new QueryDefinition
+        {
+          Sql = """
+          INSERT INTO workers (wrk_shop_id, wrk_name, wrk_job_title, wrk_comment, wrk_hidden)
+          SELECT 1, @wrk_name, @wrk_job_title, @wrk_comment, 0 FROM DUAL WHERE @wrk_id = 0;
+
+          SET @wrk_last_id = IF(@wrk_id = 0, LAST_INSERT_ID(), @wrk_id);
+
+          UPDATE workers 
+          SET wrk_name = @wrk_name, 
+              wrk_job_title = @wrk_job_title, 
+              wrk_comment = @wrk_comment
+          WHERE wrk_id = @wrk_last_id AND @wrk_id > 0;
+
+          SELECT @wrk_last_id AS lastInsertId;
+          """,
+          MinRank = 2
+        },
+        "WORKER_DELETE" => new QueryDefinition
+        {
+          Sql = "UPDATE workers SET wrk_hidden = 1 WHERE wrk_id = @wrk_id AND wrk_shop_id = 1;",
+          MinRank = 8
+        },
+
+        // --- SERVICES (Szolgáltatások) ---
+        "SERVICE_LIST" => new QueryDefinition
+        {
+          Sql = """
+          SELECT srv_id, srv_shop_id, srv_name, srv_measure, srv_price, srv_unit, srv_hidden 
+          FROM services
+          WHERE srv_shop_id = 1 AND srv_hidden = 0
+          ORDER BY srv_name ASC;
+          """,
+          MinRank = 1
+        },
+        "SERVICE_SET" => new QueryDefinition
+        {
+          Sql = """
+          INSERT INTO services (srv_shop_id, srv_name, srv_measure, srv_price, srv_unit, srv_hidden)
+          SELECT 1, @srv_name, @srv_measure, @srv_price, @srv_unit, 0 FROM DUAL WHERE @srv_id = 0;
+
+          SET @srv_last_id = IF(@srv_id = 0, LAST_INSERT_ID(), @srv_id);
+
+          UPDATE services 
+          SET srv_name = @srv_name, 
+              srv_measure = @srv_measure, 
+              srv_price = @srv_price, 
+              srv_unit = @srv_unit
+          WHERE srv_id = @srv_last_id AND @srv_id > 0;
+
+          SELECT @srv_last_id AS lastInsertId;
+          """,
+          MinRank = 2
+        },
+        "SERVICE_DELETE" => new QueryDefinition
+        {
+          Sql = "UPDATE services SET srv_hidden = 1 WHERE srv_id = @srv_id AND srv_shop_id = 1;",
+          MinRank = 8
+        },
+
+
+///////// -----------------------------------
+///
+
+        "EVENT_LIST0" => new QueryDefinition
+        {
+          Sql = """
           -- SET @evn_id=0;
           -- SET @hid=0;
           -- SET @clid=1;

@@ -41,7 +41,7 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
   public async Task<IActionResult> Execute([FromBody] QueryName request)
   {
     ///var jsonOptions = new JsonSerializerOptions { WriteIndented = true };
-    // Console.WriteLine("Ez kell ide mert a következő soron kiakadt");
+    Console.WriteLine("Ez kell ide mert a következő soron kiakadt");
     if (Environment.UserInteractive && !Console.IsOutputRedirected)
     { Console.Clear(); }
 

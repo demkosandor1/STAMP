@@ -1,7 +1,7 @@
 // ./js/permissions.js
 const token    = sessionStorage.getItem("token");
 const userName = Stamp.getTokenValue("userName");
-const userRank = Stamp.getTokenValue("userRank");
+//const userRank = Stamp.getTokenValue("userRank");
 const userId   = Stamp.getTokenValue("userId");
 
 let users = [];
@@ -143,7 +143,6 @@ if (rankSaveButton) {
                 body: JSON.stringify(requestData)
             });
 
-            const responseText = await response.text();
             if (response.ok) {
 
                  let data = await response.json();

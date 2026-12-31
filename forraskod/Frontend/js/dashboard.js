@@ -2,7 +2,7 @@
 
 const userName     = Stamp.getToken("userName");
 const userLongName = Stamp.getToken("userLongname");
-const userRank     = Stamp.getToken("userRank");
+
 
 // HTML-elemek kiválasztása
 const welcomeUser  = document.getElementById("username");

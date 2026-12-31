@@ -38,7 +38,7 @@ A dashboard csempéi a bejelentkezett felhasználó rankja alapján jelennek meg
 16: Vezető
 32: Adminisztrátor
 
-Helyi tesztfiók:  ; jelszó:  (rank: 32).
+Helyi tesztfiók: tesztadmin  ; jelszó: Teszt1234 (rank: 32).
 
 6. Mappák
 - adatbazis/ – SQL-fájlok
