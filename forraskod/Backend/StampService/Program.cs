@@ -4,20 +4,24 @@ using Microsoft.AspNetCore.OpenApi;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using MySqlConnector;
+using Serilog;
+using System.Runtime.CompilerServices;
 // using Scalar.AspNetCore;
 using System.Text;
-using Serilog;
 
 namespace StampService;
 
 public class Program
 {
   public static string SALT { get; private set; } = string.Empty;
+  public static bool TESZT { get; private set; } = false;
 //  public static int? @SHOP_ID { get; private set; } = 1;
   public static void Main(string[] args)
   {
     try
     {
+      TESZT = File.Exists("./obj/teszt.txt") || File.Exists("./obj/test.txt");
+      Console.WriteLine(  $"teszt {TESZT}");
       var builder = WebApplication.CreateBuilder(args);
       Log.Logger = new LoggerConfiguration()
          .MinimumLevel.Information()

@@ -1,6 +1,7 @@
 // ./js/login.js
 
 // HTML-elemek kiválasztása
+sessionStorage.removeItem("token"); // kezdjük iszta lappal
 const form = document.getElementById("loginForm");
 const message = document.getElementById("message");
 const submitButton = form.querySelector('button[type="submit"]');
@@ -61,7 +62,7 @@ form.addEventListener("submit", async function (event) {
             setTimeout(function () {
                 window.location.href = "./dashboard.html";
                // window.location.href = "./tablazat2.html";
-            }, 2000);
+            }, 200);
         // ---------- Hibakezelés ----------------------------------
         } else if (response.status === 401) {
             message.textContent = "Hibás felhasználónév vagy jelszó!";

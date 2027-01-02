@@ -8,9 +8,13 @@
 
   <ItemGroup>
     <Compile Remove="Models\**" />
+    <Compile Remove="Sql\**" />
     <Content Remove="Models\**" />
+    <Content Remove="Sql\**" />
     <EmbeddedResource Remove="Models\**" />
+    <EmbeddedResource Remove="Sql\**" />
     <None Remove="Models\**" />
+    <None Remove="Sql\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -43,6 +47,5 @@
   </ItemGroup>
  <ItemGroup>
     <Folder Include="Services\" />
-    <Folder Include="Sql\" />
   </ItemGroup>
 </Project>

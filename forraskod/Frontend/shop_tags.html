@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STAMP - Üzlet részletei</title>
+    <link rel="stylesheet" href="./css/table.css">
+
+    <script src="./js/stampUtils.js" defer></script>
+    <script src="./js/shop_tags.js" defer></script>
+</head>
+<body>
+
+    <header>
+        <h1>STAMP - Barcika Autoszerviz Kft.</h1>
+        <a href="./dashboard.html">Vissza a dashboardra</a>
+    </header>
+
+    <main class="tags-container">
+
+        <h2 id="shopNameHeader">Üzlet részletei</h2>
+
+        <div class="table-container">
+            <table id="tagsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Címke</th>
+                        <th>Érték</th>
+                        <th>T</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="actions">
+            <button type="button" id="saveTagsBtn">Mentés</button>
+            <a href="./dashboard.html" class="button-cancel">Mégse</a>
+        </div>
+
+        <p id="message" aria-live="polite"></p>
+
+    </main>
+
+    <footer>
+        <p>STAMP</p>
+    </footer>
+
+</body>
+</html>

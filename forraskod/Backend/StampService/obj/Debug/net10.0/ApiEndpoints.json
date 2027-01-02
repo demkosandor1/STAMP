@@ -17,7 +17,7 @@
   },
   {
     "ContainingType": "StampService.Program\u002B\u003C\u003Ec",
-    "Method": "\u003CMain\u003Eb__4_3",
+    "Method": "\u003CMain\u003Eb__8_3",
     "RelativePath": "ping",
     "HttpMethod": "GET",
     "IsController": false,

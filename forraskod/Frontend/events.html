@@ -11,117 +11,97 @@
 </head>
 <body>
 
-    <header>
+    <header class="events-header">
         <h1>STAMP - Barcika Autoszerviz Kft.</h1>
-        <a href="./dashboard.html">Vissza a dashboardra</a>
+        <h2 class="header-center-title">Események</h2>
+        <a href="./dashboard.html" id="dashboardLink">Vissza a dashboardra</a>
     </header>
 
     <main class="events-container">
 
-        <h2>Események</h2>
-
-        <div class="search-container">
+        <div class="search-container top-toolbar">
             <input type="search" id="searchInput"
-                   placeholder="Esemény keresése..."
+                   placeholder="Szabadszavas keresés..."
                    aria-label="Esemény keresése">
 
-            <button type="button" id="newEventButton">
-                + Új esemény
+            <div class="date-field">
+                <label for="filterDateFrom">Tól:</label>
+                <input type="date" id="filterDateFrom" title="Dátumtól" aria-label="Dátumtól">
+            </div>
+
+            <div class="date-field">
+                <label for="filterDateTo">Ig:</label>
+                <input type="date" id="filterDateTo" title="Dátumig" aria-label="Dátumig">
+            </div>
+
+            <button type="button" id="clearFiltersButton">
+                Szűrők alaphelyzetbe
             </button>
+
+            <button type="button" class="save-all-btn top-action-btn is-invisible">Mentés</button>
+            <button type="button" class="cancel-all-btn top-action-btn is-invisible">Mégsem</button>
+            <button type="button" id="newEventButton" hidden>+ Új esemény</button>
         </div>
 
         <div class="table-container">
-            <table>
+            <table id="eventsTable">
                 <thead>
+                    <tr class="filter-header-row">
+                        <th></th>
+                        <th></th>
+                        <th>
+                            <select id="filterClient" aria-label="Szűrés ügyfélre">
+                                <option value="">-- Összes ügyfél --</option>
+                            </select>
+                        </th>
+                        <th>
+                            <select id="filterItem" aria-label="Szűrés járműre">
+                                <option value="">-- Összes jármű --</option>
+                            </select>
+                        </th>
+                        <th>
+                            <select id="filterService" aria-label="Szűrés szolgáltatásra">
+                                <option value="">-- Összes szolgáltatás --</option>
+                            </select>
+                        </th>
+                        <th>
+                            <select id="filterWorker" aria-label="Szűrés szerelőre">
+                                <option value="">-- Összes szerelő --</option>
+                            </select>
+                        </th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th id="hiddenFilterHeader" hidden></th>
+                    </tr>
                     <tr>
-                        <th>Azonosító</th>
+                        <th>ID</th>
                         <th>Dátum</th>
+                        <th>Ügyfél</th>
+                        <th>Jármű</th>
                         <th>Szolgáltatás</th>
-                        <th>Mennyiség</th>
-                        <th>Egységár</th>
-                        <th>Összeg</th>
-                        <th>Kijelölés</th>
+                        <th>Szerelő</th>
+                        <th>Menny.</th>
+                        <th>M.e.</th>
+                        <th>E.ár</th>
+                        <th>Össz.</th>
+                        <th>Megjegyzés</th>
+                        <th id="hiddenColHeader" hidden>Rejtett</th>
                     </tr>
                 </thead>
+                <tbody>
 
-                <tbody id="eventsTable"></tbody>
+                </tbody>
             </table>
         </div>
 
         <div class="actions">
-            <button type="button" id="editButton" hidden>
-                Módosítás
-            </button>
+            <button type="button" class="save-all-btn" hidden>Mentés</button>
+            <button type="button" class="cancel-all-btn" hidden>Mégsem</button>
         </div>
 
-        <section id="eventPanel" hidden>
-
-            <h2 id="eventPanelTitle"></h2>
-
-            <form id="eventForm">
-
-                <div class="input-group">
-                    <label for="eventDate">Dátum</label>
-                    <input type="date" id="eventDate" required>
-                </div>
-
-                <div class="input-group">
-                    <label for="eventService">Szolgáltatás</label>
-                    <select id="eventService" required></select>
-                </div>
-
-                <div class="input-group">
-                    <label for="eventItem">Jármű</label>
-                    <select id="eventItem"></select>
-                </div>
-
-                <div class="input-group">
-                    <label for="eventWorker">Munkatárs</label>
-                    <select id="eventWorker"></select>
-                </div>
-
-                <div class="input-group">
-                    <label for="eventMeasure">Mennyiség</label>
-                    <input type="number" id="eventMeasure" step="0.001">
-                </div>
-
-                <div class="input-group">
-                    <label for="eventUnit">Mértékegység</label>
-                    <input type="text" id="eventUnit">
-                </div>
-
-                <div class="input-group">
-                    <label for="eventPrice">Egységár</label>
-                    <input type="number" id="eventPrice" step="0.01">
-                </div>
-
-                <div class="input-group">
-                    <label for="eventTotal">Összesen</label>
-                    <input type="number" id="eventTotal" step="0.01" readonly>
-                </div>
-
-                <div class="input-group">
-                    <label for="eventComment">Megjegyzés</label>
-                    <textarea id="eventComment" rows="3"></textarea>
-                </div>
-
-                <div class="actions">
-                    <button type="button" id="eventDeleteButton" hidden>
-                        Törlés
-                    </button>
-
-                    <button type="button" id="eventCancelButton">
-                        Mégse
-                    </button>
-
-                    <button type="submit" id="eventSaveButton">
-                     Mentés
-                    </button>
-                </div>
-
-            </form>
-
-        </section>
         <p id="message" aria-live="polite"></p>
 
     </main>
@@ -132,4 +112,3 @@
 
 </body>
 </html>
-//

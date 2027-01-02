@@ -68,12 +68,15 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
     // ezt meg egszerusiteni
 
     int requiredRank = queryDef.MinRank;
-    if (Imatch(request.QueryKey, "TABLE_INSERT") && requiredRank < 16)
-    { requiredRank = 16; }
-    int currentUserRank = 0;
 
+//    if (Imatch(request.QueryKey, "TABLE_INSERT") && requiredRank < 16)
+//    { requiredRank = 16; }
+
+    int currentUserRank = 0;
     // Rankellenorzes ha a művelethez jogosultság kell
-    if (requiredRank > 0 && !Imatch(request.QueryKey, "USER_LOGIN", "USER_REGISTER"))
+    if (requiredRank > 0) 
+    //&& !Imatch(request.QueryKey,
+    //"USER_LOGIN", "USER_REGISTER,USER_SET_OWN_PROFILE,"))
     {
       if (User.Identity == null || !User.Identity.IsAuthenticated)
       {
@@ -83,8 +86,7 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
       currentUserRank = await GetRank();
 
       if (currentUserRank < requiredRank)
-      {
-        Console.WriteLine($"Rank hiba: elvárt={requiredRank}, jelenlegi={currentUserRank}");
+      { log($"Rank hiba: elvárt={requiredRank}, jelenlegi={currentUserRank}");
         return StatusCode(403, new
         {
           error = "Nincs megfelelő jogosultsága a művelethez.",
@@ -98,10 +100,11 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
     {
       await using var connection = new MySqlConnection(connectionString);
       
-      DateTime? usr_created ; //Hamarabb használom min a tokendenerálás
+      DateTime? usr_created ; //Hamarabb használom min a tokengenerálás
       string usr_name ="";
       var SqlParams = new DynamicParameters();
       Log("kapott @paraméterek hozzáadása");
+      SqlParams.Add("@SHOP_ID", SHOP_ID);
       if (request.Parameters != null)
       {
         foreach (var param in request.Parameters)
@@ -112,28 +115,27 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
       }
       Log($"parameters hozadas kesz");
       //USER_REGISTER----------------------------------
-      if (request.QueryKey == "USER_REGISTER")
+      if (request.QueryKey == "USER_REGISTER") // userown profile 
       {
+
+
+        log();
         Log("USER_REGISTER");
-        if (!(SqlParams.ParameterNames.Contains("plainpwd")
-            && SqlParams.ParameterNames.Contains("usr_name"))
+        if (!SqlParams.ParameterNames.Contains("usr_name")
+//////       &&!(SqlParams.ParameterNames.Contains("plainpwd"))
            ) 
           return Unauthorized(new { error = $"Hibás jelszó vagy felhasználónév ", emtpy = (object?)null });
         try
         {
-          // var cleanSql = queryDef.Sql.TrimEnd().TrimEnd(';');
-          // var combinedSql = $"{cleanSql}; SELECT LAST_INSERT_ID();";
-          //          var insertedRow = await connection.QueryFirstOrDefaultAsync(queryDef.Sql, SqlParams);
-
-          //var sor = await connection.QueryFirstOrDefaultAsync<dynamic?>(sql, new { UserNam_ = username });
-          Log("Ez még fut");
+          Log("Ez még lefut");
           foreach (string nev in SqlParams.ParameterNames)
           {
             object? ertek = SqlParams.Get<object>(nev);
             Log($"{nev} = {ertek ?? "NULL"}");
           }
           var (usrid, usrcreated) = await connection.QueryFirstOrDefaultAsync<(int?, DateTime?)>(queryDef.Sql, SqlParams);
-          
+          log();    
+          // ez csak teszt miatt
           foreach (string nev in SqlParams.ParameterNames)
           {
             object? ertek = SqlParams.Get<object>(nev);
@@ -149,7 +151,7 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
           else
           { //
             Log();
-            SqlParams.Add("@usr_id", usrid); //Hogy tudjuk melyik az uj rekoerd
+ // csrip megcsinalja           SqlParams.Add("@usr_id", usrid); //Hogy tudjuk melyik az uj rekoerd
             // usr_created most kérdetük le
             SqlParams.Add("@usr_pwd",        //hash jelszó, idáig null volt
               Pwdgen(SqlParams.Get<string>("@usr_name"),
@@ -169,14 +171,18 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
         }
       } // end Userregister ------------------------------------------------
       // START USERLOGIN
-      if (Imatch(request.QueryKey, "USER_LOGIN"))
+      if (Imatch(request.QueryKey, "USER_LOGIN" ))
       {
         Log("USER_LOGIN");
         // elolekerdezes, hogy meglegyen az usr_name,hez tartozo usr_cretetime
         string? keresettNev = SqlParams.Get<object>("@usr_name")?.ToString();
         var (nev, datum) = await GetUsrCreated(keresettNev ?? "");
-        if (nev == null || datum == null)
-            return Unauthorized(new { error = "Hibás felhasználónév vagy jelszó", emtpy = (object?)null });
+        Log();
+        if ( datum == null) return Unauthorized(new { error = "Hibás felhasználónév vagy jelszó", emtpy = (object?)null });
+        Log();
+        if (nev == null)    return StatusCode(503, new { error = "SQL szerver hiba"});
+    //    if (nev == null)    return StatusCode(503,new { error = "SQL szerver hiba", emtpy = (object?)null });
+
         usr_created = datum ;
         usr_name = nev;
         SqlParams.Add("@usr_created", usr_created);
@@ -188,54 +194,50 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
            && SqlParams.Get<string>("@plainpwd") is string plainpwd
            && !string.IsNullOrWhiteSpace(plainpwd))
         {
-          Log();
+          Log("plainpwd "+plainpwd);
           SqlParams.Add("@usr_pwd", Pwdgen(usr_name, plainpwd, usr_created));
         }
 
         var userRow = await connection.QueryFirstOrDefaultAsync(queryDef.Sql, SqlParams);
         if (userRow == null)
         {
-          return Unauthorized(new { error = "Hibás felhasználónév és /vagy jelszó", emtpy = (object?)null });
+          return Unauthorized(new { error = "Hibás felhasználónév vagy jelszó", emtpy = (object?)null });
         }
-        /*
-      var PreUserRow = await connection.QueryFirstOrDefaultAsync(
-         "SELECT usr_created FROM users where usr_name=@usr_name LIMIT 1", SqlParams);
-      if (PreUserRow == null)
-      { return Unauthorized(new { error = "Hibás felhasználónév vagy jelszó", emtpy = (object?)null }); }
-      else
-      {
-        var PreDict = (IDictionary<string, object>)PreUserRow;
-        DateTime createdDate = Convert.ToDateTime(PreDict["usr_created"]);
-        usr_created = createdDate.ToString("yyyy-MM-dd HH:mm:ss");
-        SqlParams.Add("@usr_created", usr_created);
-      }
-      */
+
         var dict = (IDictionary<string, object>)userRow;
         string usr_id = dict["usr_id"].ToString()!;
         usr_name = dict["usr_name"].ToString()!;
         string usr_longname = dict["usr_longname"]?.ToString() ?? string.Empty;
+        string usr_pwd_reminder = dict["usr_pwd_reminder"]?.ToString() ?? string.Empty;
+        string usr_phone = dict["usr_phone"]?.ToString() ?? string.Empty;
+        string usr_email = dict["usr_email"]?.ToString() ?? string.Empty;
         int usr_rank = Convert.ToInt32(dict["usr_rank"]);
         int usr_expire = Convert.ToInt32(dict["usr_expire"]);
         int usr_shop_id = (dict["usr_shop_id"] == null
                         || dict["usr_shop_id"] == DBNull.Value)
                         ? 1 : Convert.ToInt32(dict["usr_shop_id"]);
-        string token = GenerateJwtToken(usr_id, usr_name, usr_longname, usr_rank, usr_expire, usr_shop_id);
-        Console.WriteLine($"Sikeres belépés: {usr_name} (Rank: {usr_rank})");
-        return Ok
-          (new
-            {
-            token,
-            user = new
-              {
-              token_usr_id = usr_id,
-              token_usr_name = usr_name,
-              token_usr_rank = usr_rank,
-              token_usr_longname = usr_longname,
-              token_usr_expire = usr_expire,
-              token_usr_shop_id = usr_shop_id
-              }
-            }
-          );
+
+    
+        string token = GenerateJwtToken(usr_id, usr_name, usr_longname,usr_pwd_reminder, usr_rank, usr_expire, usr_shop_id,usr_phone,usr_email);
+        log($"Sikeres belépés: {usr_name} (Rank: {usr_rank})");
+        return Ok (new
+                    {
+                      token,
+                      user = new
+                        {
+                        token_usr_id = usr_id,
+                        token_usr_name = usr_name,
+                        token_usr_rank = usr_rank,
+                        token_usr_longname = usr_longname,
+                        token_usr_pwd_reminder = usr_pwd_reminder,
+                        token_usr_expire = usr_expire,
+                        token_usr_shop_id = usr_shop_id,
+                        token_usr_phone = usr_phone,
+                        token_usr_email = usr_email,
+
+                      }
+        }
+                  );
       } // end USER_LOGIN
 
 
@@ -244,12 +246,12 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
       // ha van token. Ha nincs akor userrank 0
       InjectTokenParameters(SqlParams, currentUserRank);
       // --- Lekérdezések és módosítások futtatása (most már a USER_LOGIN-on kívül!) ---
-      Console.WriteLine(218);
+      log();
 
       foreach (var paramName in SqlParams.ParameterNames)
       {
         var value = SqlParams.Get<object>(paramName);
-        Console.WriteLine($"{paramName} = {value ?? "NULL"}");
+        log($"{paramName} = {value ?? "NULL"}");
       }
       var trimmedSql = queryDef.Sql.TrimStart();
       if (trimmedSql.StartsWith("SELECT", StringComparison.OrdinalIgnoreCase))
@@ -305,14 +307,15 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
        await using var connection = new MySqlConnection(connectionString);
        const string sql = "SELECT usr_name,usr_created FROM users WHERE usr_name = @UserNam_ LIMIT 1;";
        var sor = await connection.QueryFirstOrDefaultAsync<dynamic?>(sql, new { UserNam_ = username });
-       if (sor == null) return (null, null);
+       if (sor == null) return (username, null);
  //     Log($"nev {sor.usr_name}");
  //     Log($"dat {sor.usr_created}");
       return ((string?)sor.usr_name, (DateTime?)sor.usr_created);
     }
     catch (Exception ex)
     {
-      Log($" hiba: {ex.Message}");
+      string hibastr= $" hiba: {ex.Message} ";
+      Log(hibastr);
       return (null, null);
     }
   }
@@ -330,6 +333,12 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
     var usr_longname = User.FindFirst("token_usr_longname")?.Value ?? "";
     dynPars.Add("@token_usr_longname", usr_longname);
 
+    var usr_pwd_reminder = User.FindFirst("token_usr_pwd_reminder")?.Value ?? "";
+    dynPars.Add("@token_usr_pwd_reminder", usr_pwd_reminder);
+
+    var usr_phone = User.FindFirst("token_usr_phone")?.Value ?? "";
+    dynPars.Add("@token_usr_phone", usr_phone);
+
     dynPars.Add("@token_usr_rank", verifiedUserRank);
 
     var expireStr = User.FindFirst("token_usr_expire")?.Value;
@@ -340,25 +349,31 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
     int usr_shop_id = int.TryParse(shopidStr, out int parsedShopid) ? parsedShopid : 1;
     dynPars.Add("@token_usr_shop_id", usr_shop_id);
   }
-  private string GenerateJwtToken(string usr_id, string usr_name, string usr_longname, int usr_rank, int usr_expire, int usr_shop_id)
+
+  private string GenerateJwtToken(string usr_id, string usr_name, string usr_longname, string usr_pwd_reminder, int usr_rank, int usr_expire, int usr_shop_id,string usr_phone,string usr_email)
   {
+    usr_expire = Math.Max(usr_expire, 10);
+    log($"{usr_expire}");
     var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["Jwt:Key"]!));
     var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
     var claims = new[]
     {
+
         new Claim("token_usr_id", usr_id),
         new Claim("token_usr_name", usr_name),
         new Claim("token_usr_longname", usr_longname ?? ""),
         new Claim("token_usr_rank", usr_rank.ToString()),
         new Claim("token_usr_expire", usr_expire.ToString()),
-        new Claim("token_usr_shop_id", usr_shop_id.ToString())
+        new Claim("token_usr_shop_id", usr_shop_id.ToString()),
+        new Claim("token_usr_pwd_reminder", usr_pwd_reminder ?? ""),
+        new Claim("token_usr_phone", usr_phone ?? ""),
+        new Claim("token_usr_email", usr_email ?? "")
     };
-
     var token = new JwtSecurityToken(
         issuer: configuration["Jwt:Issuer"],
         audience: configuration["Jwt:Audience"],
         claims: claims,
-        expires: DateTime.UtcNow.AddHours(2),
+        expires: DateTime.UtcNow.AddMinutes(usr_expire),
         signingCredentials: creds
     );
     return new JwtSecurityTokenHandler().WriteToken(token);
@@ -367,8 +382,11 @@ public partial class SqlMain(IConfiguration configuration) : ControllerBase
   private string Pwdgen(string? usrname, string? plainpwd,DateTime? usrcreated)
   {
     usrname ??= "ures";
-    plainpwd ??= plainpwd ;
+    plainpwd ??= "" ;
     usrcreated ??= DateTime.MinValue;
+    log(plainpwd);
+    log(usrname);
+    Console.WriteLine(  usrcreated);
     byte[] inputBytes = Encoding.UTF8.GetBytes(usrname.ToLower()+plainpwd +usrcreated.Value.ToString("yyyyMMddHHmmss")+SALT);
     string hash = Convert.ToHexString(SHA256.HashData(inputBytes));
 

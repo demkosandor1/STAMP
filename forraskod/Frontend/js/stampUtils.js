@@ -61,7 +61,10 @@ window.Stamp = (function ()
             userName:     payload.usr_name ?? payload.token_usr_name ?? payload.unique_name,
             userLongname: payload.usr_longname ?? payload.token_usr_longname ?? payload.given_name,
             userRank:     Number(payload.usr_rank ?? payload.token_usr_rank ?? 0),
-            userExpire:   Number(payload.usr_expire ?? 0)
+            userExpire:   Number(payload.usr_expire ?? 0),
+            userPhone:    payload.usr_phone ?? payload.token_usr_phone ,
+            userReminder: payload.usr_pwd_reminder ?? payload.token_usr_pwd_reminder  ,
+            userEmail   : payload.usr_pwd_email ?? payload.token_email
         };
 
         return data[key] ?? payload[key] ?? null;
@@ -86,6 +89,14 @@ window.Stamp = (function ()
             canRename: userRank >= 4
         };
     }
+    function genRandom(length = 20) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = '';
+    for (let i = 0; i < length; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+}
 
 function showMessage(text, isError = false) {
 
@@ -352,6 +363,7 @@ function showMessage(text, isError = false) {
         getTokenValue: getToken, // Alias a permissions.js kompatibilitásához
         getHeaders,
         getPermissions,
+        genRandom,
         showMessage,
         sendQuery,
         initTagManager
